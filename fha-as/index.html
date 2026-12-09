@@ -26,6 +26,9 @@ button[type=submit] { background: #2b2b2b; color: white; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.student-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.student-details label { display: grid; align-content: start; gap: .25rem; padding: 0; border: 0; }
+.student-details input, .student-details select { width: 100%; min-height: 44px; padding: .4rem .5rem; border: 1px solid #999; border-radius: .35rem; background: white; color: inherit; font: inherit; }
 #paper-copy { display: none; }
 @page { size: A4; margin: 14mm; }
 @media print {
@@ -43,7 +46,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
   .print-meta { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0 8mm; }
   .print-meta p, .print-extra p { margin: 2mm 0; }
   .print-meta .write-row { display: flex; align-items: baseline; gap: 1mm; min-height: 8mm; margin: 1mm 0; }
-  .write-line { flex: 1; min-width: 8mm; height: 8mm; border-bottom: 1px solid #444; }
+  .write-line { flex: 1; min-width: 8mm; min-height: 8mm; overflow-wrap: anywhere; border-bottom: 1px solid #444; }
   .write-line.short { flex: 0 0 10mm; }
   .print-extra { border: 1px solid #444; margin-top: 4mm; padding: 2mm 3mm; }
   .print-instructions { border: 1px solid #444; padding: 2mm 3mm; }
@@ -73,7 +76,21 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <form id="assessment" autocomplete="off" novalidate>
 <p id="progress" hidden>已作答 0／55 題</p>
 <section class="paper-page">
-<h2 tabindex="-1">填表說明</h2>
+<h2 tabindex="-1">學生基本資料（選填）</h2>
+<div class="student-details">
+  <label>學生姓名<input name="student-name" type="text" maxlength="50"></label>
+  <label>性別<select name="student-sex"><option value="">請選擇</option><option>男</option><option>女</option></select></label>
+  <label>出生年（民國）<input name="birth-year" type="text" inputmode="numeric" maxlength="4"></label>
+  <label>出生月<input name="birth-month" type="text" inputmode="numeric" maxlength="2"></label>
+  <label>出生日<input name="birth-day" type="text" inputmode="numeric" maxlength="2"></label>
+  <label>實足年齡（歲）<input name="age-years" type="text" inputmode="numeric" maxlength="2"></label>
+  <label>實足年齡（月）<input name="age-months" type="text" inputmode="numeric" maxlength="2"></label>
+  <label>就讀國小<input name="school" type="text" maxlength="40"></label>
+  <label>年級<input name="grade" type="text" inputmode="numeric" maxlength="2"></label>
+  <label>班級<input name="school-class" type="text" maxlength="12"></label>
+  <label>班級型態<select name="class-type"><option value="">請選擇</option><option>普通班</option><option>普通班＋資源班</option></select></label>
+</div>
+<h2>填表說明</h2>
 <p>依 2009 年 9 月國小版試用表。請依學生最近半年來的行為表現，每題選一項，並確認沒有漏答。</p>
 <p>作答只在目前網頁中處理。</p>
 <button id="print-blank" type="button">列印空白檢核表</button>
@@ -188,12 +205,12 @@ function createPaperCopy() {
     <h2>一、基本資料</h2>
     <div class="print-meta">
       <div>
-        <p class="write-row">學生姓名：<span class="write-line"></span></p>
-        <p>性別：□ 男　□ 女</p>
-        <p class="write-row">出生年月日：<span class="write-line"></span>年<span class="write-line short"></span>月<span class="write-line short"></span>日</p>
-        <p class="write-row">實足年齡：<span class="write-line short"></span>歲<span class="write-line short"></span>月</p>
-        <p class="write-row">就讀學校：<span class="write-line"></span>國小<span class="write-line short"></span>年<span class="write-line short"></span>班</p>
-        <p>班級型態：□ 普通班　□ 普通班＋資源班</p>
+        <p class="write-row">學生姓名：<span class="write-line" data-student-field="student-name"></span></p>
+        <p>性別：<span data-student-field="student-sex">□ 男　□ 女</span></p>
+        <p class="write-row">出生年月日：<span class="write-line" data-student-field="birth-year"></span>年<span class="write-line short" data-student-field="birth-month"></span>月<span class="write-line short" data-student-field="birth-day"></span>日</p>
+        <p class="write-row">實足年齡：<span class="write-line short" data-student-field="age-years"></span>歲<span class="write-line short" data-student-field="age-months"></span>月</p>
+        <p class="write-row">就讀學校：<span class="write-line" data-student-field="school"></span><span data-school-suffix>國小</span><span class="write-line short" data-student-field="grade"></span>年<span class="write-line short" data-student-field="school-class"></span>班</p>
+        <p>班級型態：<span data-student-field="class-type">□ 普通班　□ 普通班＋資源班</span></p>
       </div>
       <div>
         <p>評量日期：____年____月____日</p>
@@ -258,6 +275,13 @@ function createPaperCopy() {
   paperCopy.innerHTML = [cover, ...sheets].map((content, index) =>
     `<section class="print-sheet">${content}<div class="print-footer">${index + 1}<span>fha/as 國小用檢核表 20090901</span></div></section>`
   ).join('');
+  for (const field of paperCopy.querySelectorAll('[data-student-field]')) {
+    const value = answers.get(field.dataset.studentField)?.trim();
+    if (value) field.textContent = value;
+  }
+  if (/(國小|國民小學)$/.test(answers.get('school')?.trim() ?? '')) {
+    paperCopy.querySelector('[data-school-suffix]').textContent = '';
+  }
 }
 
 window.addEventListener('beforeprint', createPaperCopy);
@@ -296,7 +320,7 @@ function validatePage(index) {
 }
 
 form.addEventListener('change', () => {
-  const answered = form.querySelectorAll('input:checked').length;
+  const answered = form.querySelectorAll('#questions input:checked').length;
   progress.textContent = `已作答 ${answered}／${questions.length} 題`;
   result.hidden = true;
 });
