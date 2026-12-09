@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SNAP-IV｜醫院專用匿名版</title>
+<script src="./html2canvas.min.js"></script>
+<script src="./jspdf.umd.min.js"></script>
+<style>
+  .pilot{text-align:center;color:#244768;margin:0 0 10px;font-weight:700}.privacy{margin:12px 0;padding:10px 12px;border:1px solid #a7c4d7;border-radius:6px;background:#eff7fc;color:#244768;font-size:15px}.toolbar{background:#203a51!important}body{font-family:"Noto Serif CJK TC","Noto Serif TC","Microsoft JhengHei","PingFang TC",sans-serif!important}
+  :root { --gray:#d6d6d6; --ink:#111; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#eceae6; font-family:"Noto Serif TC","PMingLiU","MingLiU",serif; color:var(--ink); }
+  .toolbar { position:sticky; top:0; z-index:10; display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap;
+    padding:10px 12px; background:#2b2b2b; color:#fff; font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; font-size:14px; }
+  .toolbar button { font:inherit; border:0; border-radius:8px; padding:9px 16px; cursor:pointer; }
+  .btn-main { background:#fff; color:#111; font-weight:600; }
+  .btn-sub { background:#4a4a4a; color:#fff; }
+  .toolbar button:disabled { opacity:.5; cursor:default; }
+  #status { width:100%; text-align:center; font-size:13px; color:#ddd; min-height:0; }
+  #status:empty { display:none; }
+
+  .wrap { padding:16px 8px 40px; }
+  .sheet { background:#fff; width:100%; max-width:794px; margin:0 auto; padding:44px 48px 40px; box-shadow:0 1px 6px rgba(0,0,0,.15); position:relative; }
+  .stu { position:absolute; top:16px; right:20px; font-size:15px; font-weight:700; }
+  .stu .line-input { width:110px; text-align:center; }
+  #render .stu { position:absolute !important; top:14px; right:30px; margin:0 !important; }
+  @media (max-width:600px) { #sheet .stu { position:static; text-align:right; margin:-8px 0 10px; } }
+  h1 { text-align:center; font-size:30px; margin:0 0 14px; letter-spacing:1px; color:#333; font-weight:700; font-family:system-ui,"Noto Sans TC",sans-serif; }
+  .author { text-align:center; font-size:15px; line-height:1.75; color:#333; }
+  .meta { font-size:16px; font-weight:700; margin-top:10px; line-height:1.6; }
+  .row-flex { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; }
+  .line-input { border:0; border-bottom:1.5px solid #222; font:inherit; background:transparent; padding:0 4px; outline:none; font-weight:700; border-radius:0; color:var(--ink); }
+  .line-input:focus { background:#fff8d6; }
+  .w-name { width:220px; } .w-y { width:52px; text-align:center; } .w-md { width:36px; text-align:center; } .w-other { width:170px; }
+  .rel { display:inline-block; padding:0 6px; margin:0 4px; border:1.5px solid transparent; border-radius:999px; cursor:pointer; user-select:none; }
+  .rel.on { border-color:#111; }
+
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:16px; }
+  th { font-weight:400; font-size:14px; line-height:1.5; padding:0 2px 4px; color:#333; width:44px; }
+  td { padding:3px 4px; vertical-align:top; line-height:1.45; }
+  td.no { width:28px; text-align:right; padding-right:4px; white-space:nowrap; }
+  td.txt { padding-left:2px; }
+  tr.g td.no, tr.g td.txt { background:var(--gray); }
+  td.sc { text-align:center; cursor:pointer; width:44px; -webkit-tap-highlight-color:transparent; }
+  td.odd01 { background:var(--gray); }
+  .num { display:inline-block; width:26px; height:24px; line-height:22px; border:1.5px solid #777; border-radius:50%; color:transparent; }
+  td.sc.on .num { border-color:#111; color:#111; font-weight:700; }
+  td.sc:hover .num { background:rgba(0,0,0,.06); }
+  tr.missing td.no { color:#c0392b; font-weight:700; }
+  tbody.ad tr:first-child td { border-top:1.5px dashed #555; }
+  tbody.ad tr:last-child td { border-bottom:1.5px dashed #555; }
+  tbody.ad tr td:first-child { border-left:1.5px dashed #555; }
+  tbody.ad tr td:last-child { border-right:1.5px dashed #555; }
+
+  .notes { margin-top:30px; font-size:16px; line-height:2.1; color:#333; }
+  .notes b { color:#111; }
+
+  .result { max-width:794px; margin:16px auto 0; background:#fff; padding:18px 20px; border-radius:6px; font-family:system-ui,"Noto Sans TC",sans-serif; font-size:14px; }
+  .result h2 { font-size:16px; margin:0 0 10px; }
+  .result table { margin:0; font-size:14px; }
+  .result td, .result th { border-bottom:1px solid #eee; padding:6px 4px; text-align:left; width:auto; }
+  .flag { color:#b03a2e; font-weight:700; }
+  .ok { color:#2d6a3e; }
+  .result h3 { font-size:14.5px; margin:16px 0 6px; }
+  .seg { display:inline-flex; border:1px solid #bbb; border-radius:8px; overflow:hidden; margin-left:6px; vertical-align:middle; }
+  .seg button { font:inherit; font-size:13px; border:0; background:#fff; padding:5px 10px; cursor:pointer; }
+  .seg button.on { background:#2b2b2b; color:#fff; }
+  .ctl { margin:6px 0; }
+  .ctl select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid #bbb; border-radius:8px; background:#fff; }
+  .opt { display:flex; gap:6px; align-items:center; margin-top:12px; font-size:13.5px; }
+  .scorepage { background:#fff; width:794px; padding:56px 56px; font-family:"Noto Serif TC",serif; color:#111; }
+  .scorepage h2 { text-align:center; font-size:24px; margin:0 0 6px; font-family:system-ui,"Noto Sans TC",sans-serif; }
+  .scorepage .sub { text-align:center; font-size:14px; color:#444; margin-bottom:22px; }
+  .scorepage h3 { font-size:17px; margin:22px 0 8px; }
+  .scorepage table { font-size:15px; margin:0; }
+  .scorepage th, .scorepage td { border:1px solid #333; padding:7px 8px; text-align:center; width:auto; font-size:15px; color:#111; }
+  .scorepage th { background:#e6e6e6; font-weight:700; }
+  .scorepage td.l { text-align:left; }
+  .scorepage .hit { display:inline-block; border:2px solid #111; padding:0 7px 4px; font-weight:700; line-height:1.25; }
+  #render.pdftext .scorepage .hit { padding:2px 7px; }
+  #render .scorepage { padding:28px 46px; }
+  #render .scorepage h2 { margin-bottom:4px; }
+  #render .scorepage .sub { margin-bottom:12px; }
+  #render .scorepage h3 { margin:11px 0 5px; font-size:16px; }
+  #render .scorepage th, #render .scorepage td { padding:3px 8px; font-size:14px; }
+  #render .scorepage td.l { width:34%; white-space:nowrap; }
+  .scorepage .foot { font-size:13px; line-height:1.45; color:#333; margin-top:14px; }
+  .scorepage .foot .li { padding-left:16px; text-indent:-16px; margin-bottom:3px; }
+  .scorepage .foot .dot { display:inline-block; width:16px; text-indent:0; font-size:7px; vertical-align:2px; }
+  .scorepage .foot .note { margin-top:10px; padding:8px 10px; border:1px solid #999; line-height:1.55; }
+  .scorepage .foot .note .li { margin-top:3px; }
+  .hint { color:#666; font-size:12px; margin-top:8px; line-height:1.6; }
+
+  /* off-screen render target for PDF */
+  #render { position:fixed; left:-10000px; top:0; width:794px; }
+  #render.pdftext, #render.pdftext * { font-family:"tcpdf" !important; }
+  #render .sheet { max-width:none; width:794px; box-shadow:none; }
+  #render .sheet { padding:34px 30px 26px; }
+  .relrow { display:flex; flex-wrap:wrap; align-items:baseline; }
+  .relrow .nw { white-space:nowrap; }
+  .relrow .w-other { flex:1; min-width:120px; }
+  #render .relrow { flex-wrap:nowrap; }
+  #render .relrow .print-val { flex:1; min-width:0 !important; text-align:left; }
+  #render h1 { font-size:28px; margin:0 0 6px; }
+  #render .author { font-size:13.5px; line-height:1.5; }
+  #render .meta { margin-top:6px; font-size:17px; line-height:1.5; }
+  #render table { font-size:18px; margin-top:6px; }
+  #render th { font-size:14px; width:40px; }
+  #render td.sc { width:40px; }
+  #render td { padding:2px 4px; line-height:1.35; }
+  #render .notes { margin-top:8px; font-size:12.5px; line-height:1.5; }
+  .today-btn { font:inherit; font-size:13px; font-weight:600; font-family:system-ui,"Noto Sans TC",sans-serif; margin-left:8px; padding:3px 10px; border:1px solid #888; border-radius:999px; background:#f4f4f4; cursor:pointer; vertical-align:middle; }
+  .print-val { display:inline-block; border-bottom:1.5px solid #222; font-weight:700; font-size:18px; line-height:1.3; padding:0 4px; text-align:center; vertical-align:bottom; min-height:1.4em; }
+
+  @media (max-width:600px) {
+    #sheet { padding:24px 12px 28px; }
+    #sheet h1 { font-size:24px; }
+    #sheet .author { font-size:12.5px; }
+    #sheet .meta { font-size:14.5px; }
+    #sheet table { font-size:14.5px; }
+    #sheet th { font-size:12px; width:34px; }
+    #sheet td.sc { width:34px; }
+    #sheet .num { width:24px; }
+    #sheet .w-name { width:150px; }
+    #sheet .notes { font-size:14px; line-height:1.9; }
+  }
+  .modal-bg { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:20px; font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  .modal { background:#fff; border-radius:14px; max-width:360px; width:100%; padding:22px 20px 18px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  .modal h2 { font-size:18px; margin:0 0 10px; color:#b03a2e; }
+  .modal p { font-size:15px; line-height:1.7; margin:0 0 16px; color:#222; }
+  .modal .row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .modal button, .modal a { font:inherit; font-size:15px; font-weight:600; border:0; border-radius:10px; padding:10px 22px; cursor:pointer; text-decoration:none; }
+  .modal .ok { background:#2b2b2b; color:#fff; }
+  .modal .ext { background:#06c755; color:#fff; }
+</style>
+</head>
+<body>
+<div class="modal-bg" id="notice" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>⚠️ 開啟方式提醒</h2>
+    <p>請不要用 LINE 內建瀏覽器開啟本頁，<br>否則可能無法下載 PDF。<br>請改用外部瀏覽器（Chrome、Safari）開啟。</p>
+    <div class="row">
+      <a class="ext" id="openExt" href="#" style="display:none">用外部瀏覽器開啟</a>
+      <button class="ok" id="noticeOk">確認</button>
+    </div>
+  </div>
+</div>
+<div class="toolbar">
+  <button class="btn-main" id="dl">下載 PDF</button>
+  <button class="btn-sub" id="clear">清除重填</button>
+  <div id="status"></div>
+</div>
+
+<div class="wrap">
+  <div class="sheet" id="sheet">
+    <h1>SNAP-IV 評量表</h1><div class="pilot">醫院專用・冠瑩試用版</div><p class="privacy no-print">本表不用填姓名或病歷號。答案只在此頁計分，不上傳，也不保存在網站。下載的 PDF 仍會留在裝置上，請妥善保管。</p>
+    <div class="author">James M. Swanson, PhD<br>Translated by Susan Shur-Fen Gau (高淑芬), M.D., PhD</div>
+    <div class="meta">
+      <div class="row-flex">
+        <span>填表時間：<input class="line-input w-y" data-k="y" inputmode="numeric">年<input class="line-input w-md" data-k="m" inputmode="numeric">月<input class="line-input w-md" data-k="d" inputmode="numeric">日<button type="button" class="today-btn no-print" id="today">今天</button></span>
+      </div>
+      <div class="relrow"><span class="nw">與受試者的關係(請圈選)：</span><span class="rel" data-rel="parent">父/母親</span><span class="rel" data-rel="teacher">老師</span><span class="rel" data-rel="other">其他／其他監護人</span></div>
+      <div>請選擇一個代碼，最能表達在過去的一個星期中，您孩子的狀況…</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><td></td><td></td><th>完全<br>沒有</th><th>有一<br>點點</th><th>還算<br>不少</th><th>非常<br>的多</th></tr>
+      </thead>
+      <tbody class="ad" id="tb1"></tbody>
+      <tbody id="tb2"></tbody>
+    </table>
+
+    <div class="notes"><div>以上題目分 3 大區，第 1~9 題為注意力不足部分、第 10~18 題為過動、衝動部分、第 19~26 為反抗對立行為。</div></div>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<div id="render" aria-hidden="true"></div>
+
+<script>
+(function () {
+  const bg = document.getElementById("notice");
+  document.getElementById("noticeOk").addEventListener("click", () => bg.remove());
+  if (/\bLine\//i.test(navigator.userAgent)) {
+    const a = document.getElementById("openExt");
+    const u = new URL(location.href);
+    u.searchParams.set("openExternalBrowser", "1");
+    a.href = u.toString();
+    a.style.display = "";
+  }
+})();
+const ITEMS = [
+  "無法專注於細節的部分，或在做學校作業或其他活動時，出現粗心的錯誤",
+  "很難持續專注於工作或遊戲活動",
+  "看起來好像沒有在聽別人對他(她)說話的內容",
+  "沒有辦法遵循指示，也無法完成學校作業或家事(並不是由於對立性行為或無法了解指示的內容)",
+  "組織規劃工作及活動有困難",
+  "逃避，或表達不願意，或有困難於需要持續性動腦的工作(例如學校作業或家庭作業)",
+  "會弄丟工作上或活動所必須的東西(例如學校作業、鉛筆、書、工具或玩具)",
+  "很容易受外在刺激影響而分心",
+  "在日常生活中忘東忘西的",
+  "在座位上玩弄手腳或不好好坐著",
+  "在教室或其他必須持續坐著的場合，會任意離開座位",
+  "在不適當的場合，亂跑或爬高爬低",
+  "很難安靜地玩或參與休閒活動",
+  "總是一直在動或是像被馬達所驅動",
+  "話很多",
+  "在問題還沒問完前就急著回答",
+  "在遊戲中或團體活動中，無法排隊或等待輪流",
+  "打斷或干擾別人(例如：插嘴或打斷別人的遊戲)",
+  "發脾氣",
+  "與大人爭論",
+  "主動地反抗或拒絕大人的要求與規定",
+  "故意地做一些事去干擾別人",
+  "因自己犯的錯或不適當的行為而怪罪別人",
+  "易怒的或很容易被別人激怒",
+  "生氣的及怨恨的",
+  "惡意的或有報復心的"
+];
+const ans = new Array(26).fill(null);
+let rel = null;
+
+function buildRows() {
+  const tb1 = document.getElementById("tb1"), tb2 = document.getElementById("tb2");
+  ITEMS.forEach((t, i) => {
+    const tr = document.createElement("tr");
+    tr.dataset.i = i;
+    if (i % 2 === 0) tr.className = "g";
+    let h = `<td class="no">${i + 1}.</td><td class="txt">${t}</td>`;
+    for (let v = 0; v < 4; v++) {
+      const odd = i >= 18 && v < 2 ? " odd01" : "";
+      h += `<td class="sc${odd}" data-v="${v}" tabindex="0" role="button" aria-pressed="false" aria-label="第 ${i+1} 題：${["完全沒有","有一點點","還算不少","非常的多"][v]}"><span class="num" aria-hidden="true">●</span></td>`;
+    }
+    tr.innerHTML = h;
+    (i < 18 ? tb1 : tb2).appendChild(tr);
+  });
+}
+buildRows();
+
+document.querySelector("table").addEventListener("click", e => {
+  const td = e.target.closest("td.sc");
+  if (!td) return;
+  const tr = td.parentElement, i = +tr.dataset.i, v = +td.dataset.v;
+  ans[i] = ans[i] === v ? null : v;
+  tr.querySelectorAll("td.sc").forEach(c => { const selected = +c.dataset.v === ans[i]; c.classList.toggle("on", selected); c.setAttribute("aria-pressed", String(selected)); });
+  tr.classList.remove("missing");
+  renderResult();
+});
+document.querySelector("table").addEventListener("keydown", e => { const td=e.target.closest("td.sc"); if (td && (e.key === " " || e.key === "Enter")) { e.preventDefault(); td.click(); } });
+document.querySelectorAll(".rel").forEach(el => el.addEventListener("click", () => {
+  rel = rel === el.dataset.rel ? null : el.dataset.rel;
+  document.querySelectorAll(".rel").forEach(x => x.classList.toggle("on", x.dataset.rel === rel));
+}));
+
+const CUT = { // Swanson 暫定 5% 切截點（約 P95），平均分
+  parent:  { ia:1.78, hi:1.44, c:1.67, odd:1.88 },
+  teacher: { ia:2.56, hi:1.78, c:2.00, odd:1.38 }
+};
+// 台灣常模：劉昱志、劉士愷、商志雍、林健禾、杜長齡、高淑芬（2006）台灣精神醫學 20(4):290-304，表 4–6
+// 每格 [T60, T70, P95]，為分量表「總分」；索引 [年級 1–8][0=男,1=女]
+const TW = {
+  parent: {
+    ia: [[[12.6,17.3,17],[10.3,14.1,13]],[[12.5,17.1,16],[11.1,15.5,16]],[[12.9,17.9,19],[10.8,15.1,14]],[[13.2,18.3,18],[10.8,15.4,16]],
+         [[12.9,18.0,18],[10.8,15.3,14]],[[12.3,17.1,16],[10.4,14.8,15]],[[13.1,18.4,18],[10.0,14.4,15]],[[12.7,17.7,18],[10.2,14.5,13]]],
+    hi: [[[12.2,17.5,18],[8.6,12.4,11]],[[11.9,17.7,15],[8.5,12.5,12]],[[10.5,15.2,15],[8.0,12.0,10]],[[10.8,15.6,17],[6.9,10.3,11]],
+         [[10.9,16.2,16],[7.0,10.6,9]],[[8.9,13.2,14],[7.5,11.5,12]],[[9.2,13.8,15],[6.0,9.3,9]],[[9.2,13.9,14],[6.0,9.2,10]]],
+    odd:[[[10.3,14.7,15],[9.1,12.8,13]],[[11.1,16.0,15],[9.4,13.4,14]],[[10.3,14.8,14],[8.6,12.2,11]],[[11.1,15.7,17],[9.0,13.0,12]],
+         [[11.1,16.1,16],[9.4,13.5,12]],[[9.9,14.3,14],[9.7,14.3,15]],[[9.8,14.2,14],[9.0,13.0,13]],[[10.0,14.5,14],[9.7,14.3,14]]]
+  },
+  teacher: {
+    ia: [[[16.1,23.4,22],[10.4,16.1,19]],[[12.0,17.5,18],[8.3,12.9,14]],[[15.6,22.1,23],[9.9,14.8,15]],[[14.7,21.6,22],[9.3,14.6,16]],
+         [[14.9,21.8,21],[9.4,14.6,17]],[[14.8,21.9,22],[9.4,14.7,15]],[[15.4,22.5,23],[null,null,14]],[[15.4,22.3,24],[9.3,13.9,13]]],
+    hi: [[[14.3,21.7,23],[6.5,10.8,13]],[[10.3,15.7,16],[4.3,7.1,9]],[[13.1,19.5,21],[4.5,7.3,7]],[[11.4,17.7,19],[4.3,7.3,7]],
+         [[11.4,17.6,19],[3.2,5.3,5]],[[9.1,14.0,15],[5.1,8.6,10]],[[11.3,17.8,21],[null,null,6]],[[9.9,15.8,18],[4.1,6.8,7]]],
+    odd:[[[9.7,15.1,16],[5.4,9.1,10]],[[7.8,12.1,12],[3.4,5.7,6]],[[10.2,15.7,16],[3.8,6.4,7]],[[10.1,16.0,20],[4.4,7.5,7]],
+         [[9.9,15.6,17],[3.9,6.7,7]],[[9.2,14.4,15],[4.8,8.0,8]],[[9.3,15.0,17],[5.8,9.7,11]],[[8.3,13.4,16],[6.1,10.1,10]]]
+  }
+};
+const GRADES = ["國小一年級","國小二年級","國小三年級","國小四年級","國小五年級","國小六年級","國中一年級","國中二年級","國中三年級（以國二常模參考）"];
+let rater = null; // 'parent' | 'teacher'; null = 跟隨圈選
+let grade = null, sex = null; // grade 1–8, sex 0 男 / 1 女
+function raterNow() { return rater || (rel === "teacher" ? "teacher" : "parent"); }
+
+function calc() {
+  const sub = (a, b) => {
+    const seg = ans.slice(a, b);
+    const filled = seg.filter(x => x !== null);
+    const sum = filled.reduce((s, x) => s + x, 0);
+    return { n: b - a, filled: filled.length, sum, complete: filled.length === b - a,
+             mean: filled.length === b - a ? Math.round(sum / (b - a) * 100) / 100 : null,
+             n2: filled.filter(x => x >= 2).length };
+  };
+  const r = raterNow(), c = CUT[r];
+  const ia = sub(0, 9), hi = sub(9, 18), odd = sub(18, 26), all = sub(0, 18);
+  const norm = k => (grade && sex !== null) ? TW[r][k][Math.min(grade, 8) - 1][sex] : null;
+  const T = [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["反抗對立", "19–26", odd, norm("odd")]];
+  const A = [["注意力不足", "1–9", ia, c.ia], ["過動／衝動", "10–18", hi, c.hi], ["ADHD 綜合", "1–18", all, c.c], ["反抗對立", "19–26", odd, c.odd]];
+  const B = [["注意力不足", "1–9", ia.n2, 6, ia.n - ia.filled], ["過動／衝動", "10–18", hi.n2, 6, hi.n - hi.filled], ["反抗對立", "19–26", odd.n2, 4, odd.n - odd.filled]];
+  return { r, T, A, B, done: ans.filter(a => a !== null).length };
+}
+const RLABEL = { parent: "父母版", teacher: "老師版" };
+function fmt(x) { return x === null ? "—" : x.toFixed(2); }
+function twLevel(s, nm) { // returns {txt, hit}
+  if (!nm) return { txt: "請選年級與性別", hit: false, na: true };
+  if (!s.complete) return { txt: `未填完（${s.filled}/${s.n}）`, hit: false, na: true };
+  const [t60, t70, p95] = nm;
+  const hit = s.sum >= p95;
+  const t = t70 !== null && s.sum > t70 ? "，T>70" : t60 !== null && s.sum > t60 ? "，T>60" : "";
+  return { txt: (hit ? "達 P95" : "未達 P95") + t, hit };
+}
+const tcell = v => v === null ? "—*" : v;
+
+function combinedScore() {
+  const v=ans.slice(0,18), count18=v.filter(x=>x!==null).length, totDone=count18===18;
+  const tot=totDone?v.reduce((a,b)=>a+b,0):null;
+  const totLv=!totDone?"未填完（"+count18+"/18）":tot>=40?"重度":tot>=28?"中度":tot>=18?"輕度":"無臨床意義";
+  return {tot, totDone, totHit:totDone&&tot>=18, totLv, count18};
+}
+function renderResult() {
+  const r = raterNow(), done = ans.filter(a => a !== null).length;
+  const el = document.getElementById("result");
+  const checked = document.getElementById("withScore")?.checked ?? false;
+  el.innerHTML =
+    `<h2>作答進度　已填 ${done}/26 題</h2>
+     <div class="ctl">填表人：<span class="seg" data-g="r"><button data-v="parent" class="${r === "parent" ? "on" : ""}">父母</button><button data-v="teacher" class="${r === "teacher" ? "on" : ""}">老師</button></span></div>
+     <div class="ctl">孩子性別：<span class="seg" data-g="s"><button data-v="0" class="${sex === 0 ? "on" : ""}">男</button><button data-v="1" class="${sex === 1 ? "on" : ""}">女</button></span></div>
+     <div class="ctl">孩子年級：<select id="gradeSel"><option value="">請選擇</option>${GRADES.map((g, i) => `<option value="${i + 1}" ${grade === i + 1 ? "selected" : ""}>${g}</option>`).join("")}</select></div>
+     <label class="opt"><input type="checkbox" id="withScore" ${checked ? "checked" : ""}> 附上計分頁（選填，供專業人員使用）</label>
+     <div class="hint">作答時不顯示計分結果。預設下載的 PDF 只包含作答內容。</div>`;
+  el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    const g = b.parentElement.dataset.g;
+    if (g === "r") rater = b.dataset.v; else sex = +b.dataset.v;
+    renderResult();
+  }));
+  el.querySelector("#gradeSel").addEventListener("change", e => { grade = e.target.value ? +e.target.value : null; renderResult(); });
+}
+renderResult();
+document.querySelectorAll(".rel").forEach(el => el.addEventListener("click", () => { rater = null; renderResult(); }));
+
+document.getElementById("clear").addEventListener("click", () => {
+  ans.fill(null); rel = null; rater = null; grade = null; sex = null;
+  document.querySelectorAll("td.sc.on, .rel.on").forEach(x => { x.classList.remove("on"); if (x.matches("td.sc")) x.setAttribute("aria-pressed","false"); });
+  const withScore = document.getElementById("withScore"); if (withScore) withScore.checked = false;
+  document.querySelectorAll("tr.missing").forEach(x => x.classList.remove("missing"));
+  document.querySelectorAll("#sheet input").forEach(x => x.value = "");
+  setStatus("");
+  renderResult();
+});
+
+document.getElementById("today").addEventListener("click", () => {
+  const t = new Date();
+  const set = (k, v) => document.querySelector(`#sheet input[data-k="${k}"]`).value = v;
+  set("y", t.getFullYear() - 1911); set("m", t.getMonth() + 1); set("d", t.getDate());
+});
+
+const statusEl = document.getElementById("status");
+function setStatus(s) { statusEl.textContent = s; }
+
+document.getElementById("dl").disabled = false;
+function buildScorePage() {
+  const { r, T, A, B, done } = calc();
+  const {tot, totDone, totHit, totLv, count18} = combinedScore();
+  const v = k => document.querySelector(`#sheet input[data-k="${k}"]`).value.replace(/\D/g, "").slice(0,4);
+  const relTxt = { parent: "父/母親", teacher: "老師", other: "其他／其他監護人" }[rel] || "未圈選";
+  const date = (v("y") || v("m") || v("d")) ? `${v("y")} 年 ${v("m")} 月 ${v("d")} 日` : "—";
+  const who = `${grade ? GRADES[grade - 1] : "年級未選"}・${sex === null ? "性別未選" : sex === 0 ? "男" : "女"}`;
+  const tRows = T.map(([nm, rg, s, n]) => { const L = twLevel(s, n); return `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${L.hit ? `<span class="hit">${s.sum}</span>` : "<b>" + s.sum + "</b>"}</td><td>${n ? "≥ " + n[2] : "—"}</td><td>${n ? tcell(n[0]) + " / " + tcell(n[1]) : "—"}</td><td>${L.hit ? `<span class="hit">${L.txt}</span>` : L.txt}</td></tr>`; }).join("");
+  const aRows = A.map(([nm, rg, s, cut]) => { const hit = s.complete && s.mean >= cut; return `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${s.sum}</td><td>${hit ? `<span class="hit">${fmt(s.mean)}</span>` : "<b>" + fmt(s.mean) + "</b>"}</td><td>${cut.toFixed(2)}</td><td>${!s.complete ? "未填完" : hit ? '<span class="hit">≥ 切截點</span>' : "未達"}</td></tr>`; }).join("");
+  const bRows = B.map(([nm, rg, n2, cut, left]) => `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${!left && n2 >= cut ? `<span class="hit">${n2}</span>` : "<b>" + n2 + "</b>"}</td><td>≥ ${cut}</td><td>${left ? "未填完" : n2 >= cut ? '<span class="hit">達標準</span>' : "未達"}</td></tr>`).join("");
+  const d = document.createElement("div");
+  d.className = "scorepage";
+  d.innerHTML = `<h2>SNAP-IV 匿名計分結果</h2>${done < 26 ? `<div class="sub">尚未完成：已填 ${done}/26 題。未完成的分量表不判讀。</div>` : ""}
+    <div class="sub">填表人：${RLABEL[r]}　關係：${relTxt}　填表時間：${date}<br>受評孩子：${who}　已填 ${done}/26 題</div>
+    <h3>注意力＋過動總分（第 1–18 題，0–54）</h3>
+    <table><tr><th>總分</th><th>嚴重度分級</th><th>分級標準</th></tr>
+    <tr><td>${totHit ? `<span class="hit">${totDone ? tot : "—"}</span>` : "<b>" + (totDone ? tot : "—") + "</b>"}</td><td>${totHit ? `<span class="hit">${totLv}</span>` : totLv}</td><td class="l">17 分以下無臨床意義；18–27 輕度；28–39 中度；40 分以上重度</td></tr></table>
+    <h3>方法 A｜台灣常模（${RLABEL[r]}，分量表總分）</h3>
+    <table><tr><th>分量表</th><th>總分</th><th>P95</th><th>T60 / T70</th><th>結果</th></tr>${tRows}</table>
+    <h3>方法 B｜勾選「還算不少」或「非常的多」的題數</h3>
+    <table><tr><th>分區</th><th>題數</th><th>標準</th><th>結果</th></tr>${bRows}</table>
+    <h3>方法 C｜Swanson 平均分切截點（${RLABEL[r]}，參考）</h3>
+    <table><tr><th>分量表</th><th>總分</th><th>平均分</th><th>切截點</th><th>結果</th></tr>${aRows}</table>
+    <div class="foot">
+      <div class="li"><span class="dot">●</span>注意力＋過動總分：第 1–18 題加總（0–54），嚴重度分級參考加拿大 ADHD 資源聯盟（CADDRA）SNAP-IV 計分指引。</div>
+      <div class="li"><span class="dot">●</span>方法 A：分量表總分對照劉昱志、劉士愷、商志雍、林健禾、杜長齡、高淑芬（2006）台灣常模（台灣精神醫學 20(4):290–304），依年級、性別、填表人；總分 ≥ P95 為建議切截點，T>60／T>70 分別為高於平均 1／2 個標準差。</div>
+      <div class="li"><span class="dot">●</span>方法 B：各分區勾選 2 或 3 分的題數，分別至少 6、6、4 題。</div>
+      <div class="li"><span class="dot">●</span>方法 C：Swanson 暫定 5% 切截點（平均分）。</div>
+      ${grade === 9 ? '<div class="li"><b><span class="dot">●</span>台灣常模只到國二，國三無常模，本結果以國二常模參考，判讀請保守，建議以方法 B 為主要參考。</b></div>' : ""}
+      ${r === "teacher" && grade === 7 && sex === 1 ? '<div class="li"><span class="dot">●</span>原論文國一女生老師版 T60/T70 疑為誤植，未列出。</div>' : ""}
+      <div class="li"><span class="dot">●</span>本量表為篩檢工具，結果達標準代表建議由兒童心智科／身心科醫師進一步評估，不等於診斷。</div>
+      <div class="note"><b>備註：</b>
+        <div class="li"><span class="dot">●</span>評估工具僅供參考。</div>
+        <div class="li"><span class="dot">●</span>有時各方法雖然未達顯著，但注意力＋過動總分（第 1–18 題）如果超過 17 分（達輕度以上），參酌導師、家長的質性描述，仍可提供身心科醫師作為臨床診斷的參考。</div>
+        <div class="li"><span class="dot">●</span>評估結果是為了解決孩子本身的學習困擾、減少生活上的阻礙，讓孩子可以過得更好。</div>
+      </div>
+    </div>`;
+  return d;
+}
+
+async function snap(el, fit) {
+  const holder = document.getElementById("render");
+  holder.innerHTML = "";
+  holder.appendChild(el);
+  let W = 794;
+  if (fit) { // 太高就加寬版面（字相對變小），讓整頁剛好塞進 A4、左右邊界不會變寬
+    for (W = 794; W <= 1100; W += 22) {
+      holder.style.width = el.style.width = W + "px";
+      if (el.offsetHeight <= W * 297 / 210) break;
+    }
+  }
+  const c = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: W });
+  holder.style.width = ""; el.style.width = "";
+  holder.innerHTML = "";
+  return c;
+}
+function addPage(pdf, canvas, first) {
+  if (!first) pdf.addPage();
+  const pw = 210, ph = 297;
+  let w = pw, h = canvas.height * pw / canvas.width;
+  if (h > ph) { h = ph; w = canvas.width * ph / canvas.height; }
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pw - w) / 2, 0, w, h);
+}
+
+function buildClone() {
+  const clone = document.getElementById("sheet").cloneNode(true);
+  clone.removeAttribute("id");
+  const src = document.querySelectorAll("#sheet input");
+  clone.querySelectorAll("input").forEach((inp, idx) => {
+    const span = document.createElement("span");
+    span.className = "print-val";
+    span.style.minWidth = ({ stu: 110, name: 220, y: 52, m: 36, d: 36, other: 170 }[inp.dataset.k] || 100) + "px";
+    span.textContent = src[idx].value || "\u00a0";
+    inp.replaceWith(span);
+  });
+  clone.querySelectorAll(".no-print").forEach(x => x.remove());
+  const demographics = document.createElement("div");
+  demographics.textContent = "填表人類別：" + RLABEL[raterNow()] + "　年級：" + (grade ? GRADES[grade - 1] : "未選") + "　性別：" + (sex === null ? "未選" : sex === 0 ? "男" : "女");
+  clone.querySelector(".meta").appendChild(demographics);
+  if (ans.some(x => x === null)) { const n = document.createElement("p"); n.textContent = "未填完："+ans.filter(x=>x!==null).length+"/26 題"; n.style.fontWeight="bold"; clone.querySelector("h1").after(n); }
+  return clone;
+}
+async function makePdfImage() {
+  await document.fonts.ready;
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  addPage(pdf, await snap(buildClone(), true), true);
+  if (document.getElementById("withScore").checked) addPage(pdf, await snap(buildScorePage()), false);
+  return pdf;
+}
+document.getElementById("dl").addEventListener("click", async () => {
+  const btn = document.getElementById("dl");
+  const missing = ans.map((a, i) => a === null ? i : -1).filter(i => i >= 0);
+  document.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle("missing", missing.includes(+tr.dataset.i)));
+  if (missing.length && !window.confirm(`尚有 ${missing.length} 題未填，PDF 會標示未完成。確定下載？`)) { setStatus("請先補填標示的題目"); return; }
+  btn.disabled = true;
+  setStatus("產生 PDF 中…");
+  try {
+    const pdf = await makePdfImage();
+    const t = new Date(), p2 = n => String(n).padStart(2, "0");
+    const stamp = `${t.getFullYear() - 1911}${p2(t.getMonth() + 1)}${p2(t.getDate())}-${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}`;
+    pdf.save(`SNAP-IV_匿名評量_${stamp}.pdf`);
+    setStatus(missing.length ? `已下載（注意：第 ${missing.map(i => i + 1).join("、")} 題未填）` : "已下載 PDF");
+  } catch (e) {
+    const c = e && e.code;
+    setStatus(c === "declined" ? "已取消下載" : c === "rate_limited" ? "請稍候再試一次" : "下載失敗：" + (e && e.message || e));
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
