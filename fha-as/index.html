@@ -187,10 +187,13 @@ fieldset.item.missing { border-color: #c0392b; background: #fff5f4; }
 <div class="q"><div class="lab">母親職業</div><div class="chips" data-opts="jobm:軍|公|教|農|工|商|漁牧|服務業|其他"></div><div class="inline" data-show="jobm=其他" style="margin-top:.3rem">職稱<input type="text" name="jobmx" class="wide" maxlength="20"></div></div>
 
 <div class="box">
+  <h3 style="margin-top:.2rem">家長填寫資料（發展史）</h3>
+  <p class="skipnote" data-show="role=">請先在上方「稱謂」選擇身分：選「家長」會出現家長要填的資料；選老師則略過此段。</p>
+  <p class="skipnote" data-show="role=導師,特教老師">稱謂為老師：家長填寫資料略過，請直接往下作答「二、問卷內容」。</p>
+  <div data-show="role=家長">
   <div class="q"><div class="lab">學生是否為特殊學生（領有特教身分、鑑定證明或疑似個案）？</div><div class="chips" data-opts="special:是|否"></div></div>
   <p class="skipnote" data-show="special=否">學生不是特殊學生：以下發展史資料免填，請直接往下作答「二、問卷內容」。</p>
   <div id="devBlock" data-show="special=是">
-    <div class="notice" data-show="role=導師,特教老師">填答者非家長：以下資料請詢問家長後勾選。</div>
     <div class="q"><div class="lab">單字詞出現的年齡</div><div class="chips" data-opts="w1:兩歲前|兩歲後"></div><div class="inline" style="margin-top:.3rem">約<input type="text" name="w1y" inputmode="numeric" maxlength="2">歲<input type="text" name="w1m" inputmode="numeric" maxlength="2">月</div></div>
     <div class="q"><div class="lab">短句出現的年齡</div><div class="chips" data-opts="w2:三歲前|三歲後"></div><div class="inline" style="margin-top:.3rem">約<input type="text" name="w2y" inputmode="numeric" maxlength="2">歲<input type="text" name="w2m" inputmode="numeric" maxlength="2">月</div></div>
     <div class="q"><div class="lab">三歲前主要照顧者</div><div class="chips" data-opts="care:父母|祖父母等親人|保母|其他"></div></div>
@@ -205,6 +208,7 @@ fieldset.item.missing { border-color: #c0392b; background: #fff5f4; }
       <div class="q"><div class="lab">是否兼有其他障礙</div><div class="chips" data-opts="oth:有|沒有"></div>
         <div data-show="oth=有" style="margin-top:.3rem"><div class="chips" data-multi="othn:視覺障礙|聽覺障礙|智能障礙|自閉症|癲癇|其他"></div><div class="inline" data-show="othn~其他" style="margin-top:.3rem">其他<input type="text" name="othnx" class="wide" maxlength="30"></div></div></div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -261,7 +265,7 @@ const val = n => { const els = form.querySelectorAll(`[name="${n}"]`); if (!els.
 // ---- 跳題：data-show="name=值1,值2" 或 "name~值"（複選含） ----
 function applyShow() {
   document.querySelectorAll("[data-show]").forEach(el => {
-    const m = el.dataset.show.match(/^(\w+)([=~])(.+)$/); const v = val(m[1]);
+    const m = el.dataset.show.match(/^(\w+)([=~])(.*)$/); const v = val(m[1]);
     const ok = m[2] === "=" ? m[3].split(",").includes(v) : (Array.isArray(v) && v.includes(m[3]));
     el.hidden = !ok;
   });
@@ -410,7 +414,8 @@ function qPage(D, ans, from, to, pageNo) {
 function collect(blankCopy) {
   const D = {};
   if (!blankCopy) ["name", "sex", "by", "bm", "bd", "ay", "am", "city", "school", "grade", "cls", "ctype", "ey", "em", "ed", "filler", "role", "tel", "mail", "addr", "cog", "ora", "edf", "edm", "jobf", "jobm", "jobfx", "jobmx", "special", "w1", "w1y", "w1m", "w2", "w2y", "w2m", "care", "reg", "regx", "aware", "fam", "famx", "dx", "dxage", "dxplace", "dxn", "dxnx", "oth", "othn", "othnx", "analyst", "unit"].forEach(k => D[k] = val(k));
-  if (!blankCopy && D.special === "否") ["w1", "w1y", "w1m", "w2", "w2y", "w2m", "care", "reg", "regx", "aware", "fam", "famx", "dx", "dxage", "dxplace", "dxn", "dxnx", "oth", "othn", "othnx"].forEach(k => D[k] = "");
+  if (!blankCopy && D.role !== "家長") D.special = "";
+  if (!blankCopy && D.special !== "是") ["w1", "w1y", "w1m", "w2", "w2y", "w2m", "care", "reg", "regx", "aware", "fam", "famx", "dx", "dxage", "dxplace", "dxn", "dxnx", "oth", "othn", "othnx"].forEach(k => D[k] = "");
   if (!blankCopy && D.dx === "否") ["dxage", "dxplace", "dxn", "dxnx", "oth", "othn", "othnx"].forEach(k => D[k] = "");
   return D;
 }
