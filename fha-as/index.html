@@ -40,8 +40,11 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
   .print-date { margin-top: 13mm; font-size: 12pt; }
   .print-footer { position: absolute; bottom: 1mm; width: 100%; text-align: center; font-size: 8pt; }
   .print-footer span { position: absolute; right: 0; }
-  .print-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; }
+  .print-meta { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0 8mm; }
   .print-meta p, .print-extra p { margin: 2mm 0; }
+  .print-meta .write-row { display: flex; align-items: baseline; gap: 1mm; min-height: 8mm; margin: 1mm 0; }
+  .write-line { flex: 1; min-width: 8mm; height: 8mm; border-bottom: 1px solid #444; }
+  .write-line.short { flex: 0 0 10mm; }
   .print-extra { border: 1px solid #444; margin-top: 4mm; padding: 2mm 3mm; }
   .print-instructions { border: 1px solid #444; padding: 2mm 3mm; }
   .print-grid, .print-summary { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -185,11 +188,11 @@ function createPaperCopy() {
     <h2>一、基本資料</h2>
     <div class="print-meta">
       <div>
-        <p>學生姓名：____________________</p>
+        <p class="write-row">學生姓名：<span class="write-line"></span></p>
         <p>性別：□ 男　□ 女</p>
-        <p>出生年月日：____年____月____日</p>
-        <p>實足年齡：____歲____月</p>
-        <p>就讀學校：________國小____年____班</p>
+        <p class="write-row">出生年月日：<span class="write-line"></span>年<span class="write-line short"></span>月<span class="write-line short"></span>日</p>
+        <p class="write-row">實足年齡：<span class="write-line short"></span>歲<span class="write-line short"></span>月</p>
+        <p class="write-row">就讀學校：<span class="write-line"></span>國小<span class="write-line short"></span>年<span class="write-line short"></span>班</p>
         <p>班級型態：□ 普通班　□ 普通班＋資源班</p>
       </div>
       <div>
