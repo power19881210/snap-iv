@@ -26,23 +26,39 @@ button[type=submit] { background: #2b2b2b; color: white; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#paper-copy { display: none; }
 @page { size: A4; margin: 14mm; }
 @media print {
-  body { background: white; color: black; font-size: 9pt; }
-  header, .actions, #progress, #page-status, #save-pdf { display: none; }
-  .paper-page[hidden] { display: block; }
-  .question-page { break-before: page; }
-  .question-page h2 { margin: 0 0 .4rem; }
-  main { max-width: none; margin: 0; padding: 0; }
-  h1 { font-size: 16pt; }
-  fieldset, #result { break-inside: avoid; }
-  fieldset { margin: 0 0 2px; padding: 0; border: 0; border-bottom: 1px solid #ddd; line-height: 1.15; }
-  legend { padding: 0; }
-  .options { display: block; }
-  .options label { display: none; }
-  .options label:has(:checked) { display: block; min-height: 0; padding: 0; border: 0; background: transparent; }
-  .options label input { display: none; }
-  #result { background: transparent; border: 1px solid #aaa; }
+  body { margin: 0; background: white; color: black; }
+  body > header, body > main { display: none; }
+  #paper-copy { display: block; font: 10pt/1.35 "Noto Serif CJK TC", PMingLiU, serif; }
+  .print-sheet { position: relative; min-height: 260mm; padding-bottom: 12mm; }
+  .print-sheet + .print-sheet { break-before: page; }
+  .print-sheet h1 { text-align: center; margin: 7mm 0 3mm; font-size: 17pt; }
+  .print-sheet h2 { font-size: 13pt; margin: 5mm 0 2mm; }
+  .print-subtitle, .print-author, .print-date { text-align: center; }
+  .print-date { margin-top: 13mm; font-size: 12pt; }
+  .print-footer { position: absolute; bottom: 1mm; width: 100%; text-align: center; font-size: 8pt; }
+  .print-footer span { position: absolute; right: 0; }
+  .print-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; }
+  .print-meta p, .print-extra p { margin: 2mm 0; }
+  .print-extra { border: 1px solid #444; margin-top: 4mm; padding: 2mm 3mm; }
+  .print-instructions { border: 1px solid #444; padding: 2mm 3mm; }
+  .print-grid, .print-summary { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .print-grid col.prompt { width: 68%; }
+  .print-grid col.frequency { width: 4.25%; }
+  .print-grid col.domain { width: 5%; }
+  .print-grid th, .print-grid td { padding: .65mm .35mm; text-align: center; }
+  .print-grid thead th { vertical-align: top; border-bottom: 1px solid; }
+  .print-grid th:first-child, .print-grid td:first-child { text-align: left; }
+  .print-grid tbody th { font-weight: normal; }
+  .print-grid td:nth-child(6), .print-grid th:nth-child(6) { border-left: 1px solid; }
+  .print-grid tfoot th, .print-grid tfoot td { border-top: 1px solid; }
+  .print-grid tr { break-inside: avoid; }
+  .print-number { display: inline-grid; place-items: center; min-width: 4mm; height: 4mm; border: 1px solid transparent; border-radius: 50%; }
+  .print-number.selected { border-color: black; font-weight: bold; }
+  .print-summary th, .print-summary td { text-align: center; padding: 2mm 1mm; border-block: 1px solid #555; }
+  .print-signature { margin-top: 8mm; text-align: right; }
 }
 </style>
 </head>
@@ -57,6 +73,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <h2 tabindex="-1">填表說明</h2>
 <p>依 2009 年 9 月國小版試用表。請依學生最近半年來的行為表現，每題選一項，並確認沒有漏答。</p>
 <p>作答只在目前網頁中處理。</p>
+<button id="print-blank" type="button">列印空白檢核表</button>
 </section>
 <div id="questions"></div>
 <div class="actions">
@@ -72,6 +89,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <p>此版本未提供切截分數，請依正式量表手冊與專業評估解讀。</p>
 </section>
 </main>
+<div id="paper-copy"></div>
 <script>
 const domains = { S: '社會領域', C: '溝通領域', B: '行為領域' };
 const questions = [
@@ -137,7 +155,7 @@ const progress = document.querySelector('#progress');
 const result = document.querySelector('#result');
 const scores = document.querySelector('#scores');
 
-document.querySelector('#save-pdf').addEventListener('click', () => window.print());
+
 
 const questionMarkup = questions.map(([, prompt], index) => {
   const number = index + 1;
@@ -153,6 +171,99 @@ document.querySelector('#questions').innerHTML = ranges.map(([first, last]) =>
     ${questionMarkup.slice(first - 1, last).join('')}
   </section>`
 ).join('');
+
+const paperCopy = document.querySelector('#paper-copy');
+let printingBlank = false;
+
+function createPaperCopy() {
+  const answers = printingBlank ? new FormData() : new FormData(form);
+  const domainKeys = Object.keys(domains);
+  const cover = `
+    <h1>高功能自閉症／亞斯伯格症行為檢核表試用版</h1>
+    <p class="print-subtitle">（國小版）</p>
+    <p class="print-author">張正芬、吳佑佑、林蓓超、陳冠杏 編</p>
+    <h2>一、基本資料</h2>
+    <div class="print-meta">
+      <div>
+        <p>學生姓名：____________________</p>
+        <p>性別：□ 男　□ 女</p>
+        <p>出生年月日：____年____月____日</p>
+        <p>實足年齡：____歲____月</p>
+        <p>就讀學校：________國小____年____班</p>
+        <p>班級型態：□ 普通班　□ 普通班＋資源班</p>
+      </div>
+      <div>
+        <p>評量日期：____年____月____日</p>
+        <p>填表者：____________________</p>
+        <p>稱謂：□ 導師　□ 特教老師　□ 家長</p>
+        <p>聯絡電話：____________________</p>
+        <p>聯絡 E-mail：____________________</p>
+        <p>聯絡地址：____________________</p>
+      </div>
+    </div>
+    <p>認知能力：□ 明顯優異　□ 差不多　□ 稍差　□ 明顯低落</p>
+    <p>口語能力：□ 明顯優異　□ 差不多　□ 稍差　□ 明顯低落</p>
+    <div class="print-extra">
+      <p>父母教育程度與職業：____________________________________________________</p>
+      <p>單字詞出現的年齡：____歲____月　　短句出現的年齡：____歲____月</p>
+      <p>三歲前主要照顧者：□ 父母　□ 祖父母等親人　□ 保姆　□ 其他</p>
+      <p>出生到三歲之間，是否有明顯退步或退化的現象：□ 沒有　□ 有，現象：________</p>
+      <p>察覺孩子有異狀的年齡：____歲　　家族成員是否有類似狀況：□ 是　□ 否</p>
+      <p>孩子是否接受過診斷或鑑定：□ 是　□ 否</p>
+      <p>診斷或鑑定的年齡：____歲　　地點：________________________________</p>
+      <p>診斷或鑑定名稱：________________________________________________________</p>
+      <p>是否兼有其他障礙：□ 沒有　□ 有，請說明：________________________________</p>
+    </div>
+    <p class="print-date">中華民國九十八年九月</p>`;
+  const totals = { S: 0, C: 0, B: 0 };
+  for (const [index, [domain, , reverse]] of questions.entries()) {
+    const answer = answers.get(`q${index + 1}`);
+    if (answer !== null) totals[domain] += reverse ? Number(answer) : 3 - Number(answer);
+  }
+  const complete = questions.every((_, index) => answers.has(`q${index + 1}`));
+  const summary = `<h2>國小版計分與總結（1–55 題）</h2>
+    <table class="print-summary"><thead><tr><th></th><th>總分</th>${Object.values(domains).map(name => `<th>${name}</th>`).join('')}</tr></thead>
+    <tbody><tr><th>得分</th>${[Object.values(totals).reduce((sum, score) => sum + score, 0), ...Object.values(totals)].map(score => `<td>${complete ? score : '（　　）'}</td>`).join('')}</tr>
+    <tr><th>達切截分數</th>${Array.from({length: 4}, () => '<td>□ 是　□ 否</td>').join('')}</tr></tbody></table>
+    <p>結果：□ 非高功能自閉症／亞斯伯格症<br>　　　□ 疑似高功能自閉症／亞斯伯格症</p>
+    <p>切截分數與結果請依正式量表手冊填列。</p>
+    <div class="print-signature"><p>分析者：____________________</p><p>服務單位：____________________</p></div>`;
+  const sheets = ranges.map(([first, last], pageIndex) => {
+    const subtotal = { S: 0, C: 0, B: 0 };
+    const rows = questions.slice(first - 1, last).map(([domain, prompt, reverse], offset) => {
+      const number = first + offset;
+      const answer = answers.get(`q${number}`);
+      const values = frequencies.map((_, position) => {
+        const value = reverse ? position : 3 - position;
+        const selected = answer === String(position);
+        if (selected) subtotal[domain] += value;
+        return `<td><span class="print-number${selected ? ' selected' : ''}">${value}</span></td>`;
+      }).join('');
+      const domainCells = domainKeys.map(key => `<td>${key === domain ? '□' : ''}</td>`).join('');
+      return `<tr><th scope="row">${number}. ${prompt}</th>${values}${domainCells}</tr>`;
+    }).join('');
+    const instructions = pageIndex === 0
+      ? '<h2>二、問卷內容</h2><p class="print-instructions">請依學生最近半年來的行為表現，每題圈選一個答案。請確認每一題都已圈選。</p>'
+      : '';
+    return `${instructions}<table class="print-grid" aria-label="第 ${first}–${last} 題">
+      <colgroup><col class="prompt"><col class="frequency" span="4"><col class="domain" span="3"></colgroup>
+      <thead><tr><th>題目</th>${[...frequencies, ...Object.values(domains)].map(name => `<th scope="col">${[...name].join('<br>')}</th>`).join('')}</tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><th colspan="5">小計</th>${domainKeys.map(key => `<td>${complete ? subtotal[key] : '□'}</td>`).join('')}</tr></tfoot>
+      </table>${pageIndex === ranges.length - 1 ? summary : ''}`;
+  });
+  paperCopy.innerHTML = [cover, ...sheets].map((content, index) =>
+    `<section class="print-sheet">${content}<div class="print-footer">${index + 1}<span>fha/as 國小用檢核表 20090901</span></div></section>`
+  ).join('');
+}
+
+window.addEventListener('beforeprint', createPaperCopy);
+document.querySelector('#save-pdf').addEventListener('click', () => window.print());
+document.querySelector('#print-blank').addEventListener('click', () => {
+  printingBlank = true;
+  window.print();
+  printingBlank = false;
+});
 
 const pages = Array.from(form.querySelectorAll('.paper-page'));
 const pageStatus = document.querySelector('#page-status');
