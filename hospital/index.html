@@ -11,18 +11,18 @@
 <style>
  #nativePdf{display:none}
  @media print{
-  @page{size:A4 portrait;margin:5mm}
+  @page{size:A4 portrait;margin:7mm}
   body{margin:0!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body > :not(#nativePdf){display:none!important}
   #nativePdf{display:block}
-  .pdfPrintPage{height:286mm;max-height:286mm;overflow:hidden;break-inside:avoid;box-sizing:border-box}
+  .pdfPrintPage{height:282mm;max-height:282mm;overflow:hidden;break-inside:avoid;box-sizing:border-box}
   .pdfPrintPage+.pdfPrintPage{break-before:page}
   .pdfPrintPage .sheet,.pdfPrintPage .scorepage{width:100%;max-width:none;box-shadow:none;padding:10px 20px}
   .pdfPrintPage h1{font-size:24px;margin:0 0 4px}.pdfPrintPage .author{font-size:12px;line-height:1.2}
-  .pdfPrintPage .meta{font-size:14px;line-height:1.25;margin-top:4px}.pdfPrintPage table{font-size:14px;margin-top:5px}
+  .pdfPrintPage .meta{font-size:16px;line-height:1.25;margin-top:4px}.pdfPrintPage table{font-size:17px;margin-top:5px}
   .pdfPrintPage td{padding:1px 3px;line-height:1.22}.pdfPrintPage td .num{height:18px;line-height:15px}
-  .pdfPrintPage .notes,.pdfPrintPage .foot{font-size:12px;line-height:1.3}
-  .pdfPrintPage .scorepage h3{margin:8px 0 3px}.pdfPrintPage .scorepage td,.pdfPrintPage .scorepage th{font-size:13px;padding:3px 5px}
+  .pdfPrintPage .notes,.pdfPrintPage .foot{font-size:13.5px;line-height:1.3}
+  .pdfPrintPage .scorepage h3{margin:8px 0 3px}.pdfPrintPage .scorepage td,.pdfPrintPage .scorepage th{font-size:14px;padding:3px 5px}
  }
  #scoreDialog{width:min(900px,calc(100% - 24px));max-height:90vh;max-height:90dvh;padding:0;border:1px solid #9eb5c5;border-radius:12px;color:#111}
  #scoreDialog::backdrop{background:#12283c99}
@@ -104,11 +104,12 @@
   .scorepage td.l { text-align:left; }
   .scorepage .hit { display:inline-block; border:2px solid #111; padding:0 7px 4px; font-weight:700; line-height:1.25; }
   #render.pdftext .scorepage .hit { padding:2px 7px; }
-  #render .scorepage { padding:28px 46px; }
-  #render .scorepage h2 { margin-bottom:4px; }
-  #render .scorepage .sub { margin-bottom:12px; }
-  #render .scorepage h3 { margin:11px 0 5px; font-size:16px; }
-  #render .scorepage th, #render .scorepage td { padding:3px 8px; font-size:14px; }
+  #render .scorepage { padding:16px 14px 14px; }
+  #render .scorepage h2 { margin-bottom:5px; font-size:27px; }
+  #render .scorepage .sub { margin-bottom:10px; font-size:15px; }
+  #render .scorepage h3 { margin:10px 0 5px; font-size:17.5px; }
+  #render .scorepage th, #render .scorepage td { padding:3px 7px; font-size:15.5px; }
+  #render .scorepage .foot { font-size:14px; line-height:1.42; }
   #render .scorepage td.l { width:34%; white-space:nowrap; }
   .scorepage .foot { font-size:13px; line-height:1.45; color:#333; margin-top:14px; }
   .scorepage .foot .li { padding-left:16px; text-indent:-16px; margin-bottom:3px; }
@@ -121,21 +122,21 @@
   #render { position:fixed; left:-10000px; top:0; width:794px; }
   #render.pdftext, #render.pdftext * { font-family:"tcpdf" !important; }
   #render .sheet { max-width:none; width:794px; box-shadow:none; }
-  #render .sheet { padding:24px 30px 20px; }
+  #render .sheet { padding:16px 14px 14px; }
   .relrow { display:flex; flex-wrap:wrap; align-items:baseline; }
   .relrow .nw { white-space:nowrap; }
   .relrow .w-other { flex:1; min-width:120px; }
   #render .relrow { flex-wrap:nowrap; }
   #render .relrow .print-val { flex:1; min-width:0 !important; text-align:left; }
-  #render h1 { font-size:28px; margin:0 0 6px; }
+  #render h1 { font-size:30px; margin:0 0 6px; }
   #render .author { font-size:13.5px; line-height:1.5; }
-  #render .meta { margin-top:5px; font-size:16px; line-height:1.32; }
-  #render table { font-size:17px; margin-top:5px; }
+  #render .meta { margin-top:5px; font-size:17px; line-height:1.32; }
+  #render table { font-size:19.5px; margin-top:5px; }
   #render .sheet .num { height:20px; line-height:17px; }
-  #render th { font-size:14px; width:40px; }
-  #render td.sc { width:40px; }
+  #render th { font-size:15px; width:43px; }
+  #render td.sc { width:43px; }
   #render td { padding:1px 4px; line-height:1.22; }
-  #render .notes { margin-top:6px; font-size:12.5px; line-height:1.33; }
+  #render .notes { margin-top:7px; font-size:14px; line-height:1.35; }
   .today-btn { font:inherit; font-size:13px; font-weight:600; font-family:system-ui,"Noto Sans TC",sans-serif; margin-left:8px; padding:3px 10px; border:1px solid #888; border-radius:999px; background:#f4f4f4; cursor:pointer; vertical-align:middle; }
   .print-val { display:inline-block; border-bottom:1.5px solid #222; font-weight:700; font-size:18px; line-height:1.3; padding:0 4px; text-align:center; vertical-align:bottom; min-height:1.4em; }
 
@@ -473,9 +474,9 @@ async function loadFont() {
 // 把排好版的 DOM 頁面逐一畫進 PDF（文字為真正的文字，線條為向量）
 function drawDom(pdf, root) {
   const o = root.getBoundingClientRect();
-  const S = Math.min(200 / o.width, 287 / o.height);
+  const S = Math.min(198 / o.width, 283 / o.height);
   const left = (210 - o.width * S) / 2;
-  const X = v => left + (v - o.left) * S, Y = v => 5 + (v - o.top) * S;
+  const X = v => left + (v - o.left) * S, Y = v => 7 + (v - o.top) * S;
   const col = c => { const m = c.match(/[\d.]+/g); return m ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null; };
   const els = [root, ...root.querySelectorAll("*")];
   // 1) 背景與框線
