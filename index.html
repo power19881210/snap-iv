@@ -504,7 +504,7 @@ function drawDom(pdf, root) {
   for (const e of els) {
     const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") continue;
     const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
-    const round = parseFloat(cs.borderTopLeftRadius) >= Math.min(r.width, r.height) / 2 - 1;
+    const rad0 = parseFloat(cs.borderTopLeftRadius) || 0, round = rad0 > 0 && rad0 >= Math.min(r.width, r.height) / 2 - 1;
     const bg = col(cs.backgroundColor);
     if (bg && bg.a > 0 && !(bg.r > 250 && bg.g > 250 && bg.b > 250)) {
       pdf.setFillColor(bg.r, bg.g, bg.b);
