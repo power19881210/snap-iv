@@ -26,7 +26,20 @@ button[type=submit] { background: #2b2b2b; color: white; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media print { header, .actions, #progress { display: none; } main { margin: 0; padding: 0; } fieldset, #result { break-inside: avoid; } }
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: white; color: black; font-size: 10pt; }
+  header, .actions, #progress, #save-pdf { display: none; }
+  main { max-width: none; margin: 0; padding: 0; }
+  h1 { font-size: 16pt; }
+  fieldset, #result { break-inside: avoid; }
+  fieldset { margin-bottom: .35rem; padding: .15rem .4rem .25rem; }
+  .options { display: block; }
+  .options label { display: none; }
+  .options label:has(:checked) { display: block; min-height: 0; padding: 0; border: 0; background: transparent; }
+  .options label input { display: none; }
+  #result { background: transparent; border: 1px solid #aaa; }
+}
 </style>
 </head>
 <body>
@@ -45,6 +58,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <section id="result" tabindex="-1" hidden aria-labelledby="result-title">
 <h2 id="result-title">原始分數</h2>
 <dl id="scores"></dl>
+<button id="save-pdf" type="button">列印／另存 PDF</button>
 <p>此版本未提供切截分數，請依正式量表手冊與專業評估解讀。</p>
 </section>
 </main>
@@ -112,6 +126,8 @@ const form = document.querySelector('#assessment');
 const progress = document.querySelector('#progress');
 const result = document.querySelector('#result');
 const scores = document.querySelector('#scores');
+
+document.querySelector('#save-pdf').addEventListener('click', () => window.print());
 
 document.querySelector('#questions').innerHTML = questions.map(([, prompt], index) => {
   const number = index + 1;
