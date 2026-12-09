@@ -5,11 +5,25 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>SNAP-IV｜醫院專用匿名版</title>
-<script src="./html2canvas.min.js"></script>
 <script src="./jspdf.umd.min.js"></script>
 <style>
+ #nativePdf{display:none}
+ @media print{
+  @page{size:A4 portrait;margin:5mm}
+  body{margin:0!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body > :not(#nativePdf){display:none!important}
+  #nativePdf{display:block}
+  .pdfPrintPage{height:286mm;max-height:286mm;overflow:hidden;break-inside:avoid;box-sizing:border-box}
+  .pdfPrintPage+.pdfPrintPage{break-before:page}
+  .pdfPrintPage .sheet,.pdfPrintPage .scorepage{width:100%;max-width:none;box-shadow:none;padding:10px 20px}
+  .pdfPrintPage h1{font-size:24px;margin:0 0 4px}.pdfPrintPage .author{font-size:12px;line-height:1.2}
+  .pdfPrintPage .meta{font-size:14px;line-height:1.25;margin-top:4px}.pdfPrintPage table{font-size:14px;margin-top:5px}
+  .pdfPrintPage td{padding:1px 3px;line-height:1.22}.pdfPrintPage td .num{height:18px;line-height:15px}
+  .pdfPrintPage .notes,.pdfPrintPage .foot{font-size:12px;line-height:1.3}
+  .pdfPrintPage .scorepage h3{margin:8px 0 3px}.pdfPrintPage .scorepage td,.pdfPrintPage .scorepage th{font-size:13px;padding:3px 5px}
+ }
  #scoreDialog{width:min(900px,calc(100% - 24px));max-height:90vh;max-height:90dvh;padding:0;border:1px solid #9eb5c5;border-radius:12px;color:#111}
  #scoreDialog::backdrop{background:#12283c99}
  .score-dialog-head{position:sticky;top:0;background:#203a51;color:white;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;z-index:2}
@@ -107,7 +121,7 @@
   #render { position:fixed; left:-10000px; top:0; width:794px; }
   #render.pdftext, #render.pdftext * { font-family:"tcpdf" !important; }
   #render .sheet { max-width:none; width:794px; box-shadow:none; }
-  #render .sheet { padding:34px 30px 26px; }
+  #render .sheet { padding:24px 30px 20px; }
   .relrow { display:flex; flex-wrap:wrap; align-items:baseline; }
   .relrow .nw { white-space:nowrap; }
   .relrow .w-other { flex:1; min-width:120px; }
@@ -115,12 +129,13 @@
   #render .relrow .print-val { flex:1; min-width:0 !important; text-align:left; }
   #render h1 { font-size:28px; margin:0 0 6px; }
   #render .author { font-size:13.5px; line-height:1.5; }
-  #render .meta { margin-top:6px; font-size:17px; line-height:1.5; }
-  #render table { font-size:18px; margin-top:6px; }
+  #render .meta { margin-top:5px; font-size:16px; line-height:1.32; }
+  #render table { font-size:17px; margin-top:5px; }
+  #render .sheet .num { height:20px; line-height:17px; }
   #render th { font-size:14px; width:40px; }
   #render td.sc { width:40px; }
-  #render td { padding:2px 4px; line-height:1.35; }
-  #render .notes { margin-top:8px; font-size:12.5px; line-height:1.5; }
+  #render td { padding:1px 4px; line-height:1.22; }
+  #render .notes { margin-top:6px; font-size:12.5px; line-height:1.33; }
   .today-btn { font:inherit; font-size:13px; font-weight:600; font-family:system-ui,"Noto Sans TC",sans-serif; margin-left:8px; padding:3px 10px; border:1px solid #888; border-radius:999px; background:#f4f4f4; cursor:pointer; vertical-align:middle; }
   .print-val { display:inline-block; border-bottom:1.5px solid #222; font-weight:700; font-size:18px; line-height:1.3; padding:0 4px; text-align:center; vertical-align:bottom; min-height:1.4em; }
 
@@ -158,7 +173,7 @@
   </div>
 </div>
 <div class="toolbar">
-  <button class="btn-main" id="dl">下載 PDF</button>
+  <button class="btn-main" id="dl">下載 PDF</button><button class="btn-sub" id="nativePdfBtn" hidden>列印／另存文字 PDF</button>
   <button class="btn-sub" id="clear">清除重填</button>
   <div id="status"></div>
 </div>
@@ -193,7 +208,7 @@
   <div class="score-dialog-head"><strong id="scoreDialogLabel">填寫後查看</strong><button type="button" id="closeScore">返回作答表</button></div>
   <div id="scoreBody"></div>
 </dialog>
-<div id="render" aria-hidden="true"></div>
+<div id="render" aria-hidden="true"></div><div id="nativePdf"></div>
 
 <script>
 (function () {
@@ -336,15 +351,13 @@ function combinedScore() {
 function renderResult() {
   const r = raterNow(), done = ans.filter(a => a !== null).length;
   const el = document.getElementById("result");
-  const checked = document.getElementById("withScore")?.checked ?? false;
   el.innerHTML =
     `<h2>作答進度　已填 ${done}/26 題</h2>
      <div class="ctl">填表人：<span class="seg" data-g="r"><button data-v="parent" class="${r === "parent" ? "on" : ""}">父母</button><button data-v="teacher" class="${r === "teacher" ? "on" : ""}">老師</button></span></div>
      <div class="ctl">孩子性別：<span class="seg" data-g="s"><button data-v="0" class="${sex === 0 ? "on" : ""}">男</button><button data-v="1" class="${sex === 1 ? "on" : ""}">女</button></span></div>
      <div class="ctl">孩子年級：<select id="gradeSel"><option value="">請選擇</option>${GRADES.map((g, i) => `<option value="${i + 1}" ${grade === i + 1 ? "selected" : ""}>${g}</option>`).join("")}</select></div>
-     <label class="opt"><input type="checkbox" id="withScore" ${checked ? "checked" : ""}> 附上計分頁（選填，供專業人員使用）</label>
      <div class="ctl"><button type="button" class="review-button" id="viewScore" ${done===26 ? "" : "disabled"}>查看計分、常模與備註</button></div>
-     <div class="hint">填完 26 題後可另外查看。預設下載的 PDF 只包含作答內容。</div>`;
+     <div class="hint">填完 26 題後可另外查看。PDF 固定兩頁：作答表、計分與備註。</div>`;
   el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
     const g = b.parentElement.dataset.g;
     if (g === "r") rater = b.dataset.v; else sex = +b.dataset.v;
@@ -363,7 +376,6 @@ document.querySelectorAll(".rel").forEach(el => el.addEventListener("click", () 
 document.getElementById("clear").addEventListener("click", () => {
   ans.fill(null); rel = null; rater = null; grade = null; sex = null;
   document.querySelectorAll("td.sc.on, .rel.on").forEach(x => { x.classList.remove("on"); if (x.matches("td.sc")) x.setAttribute("aria-pressed","false"); });
-  const withScore = document.getElementById("withScore"); if (withScore) withScore.checked = false;
   document.querySelectorAll("tr.missing").forEach(x => x.classList.remove("missing"));
   document.querySelectorAll("#sheet input").forEach(x => x.value = "");
   setStatus("");
@@ -428,30 +440,6 @@ function buildScorePage() {
   return d;
 }
 
-async function snap(el, fit) {
-  const holder = document.getElementById("render");
-  holder.innerHTML = "";
-  holder.appendChild(el);
-  let W = 794;
-  if (fit) { // 太高就加寬版面（字相對變小），讓整頁剛好塞進 A4、左右邊界不會變寬
-    for (W = 794; W <= 1100; W += 22) {
-      holder.style.width = el.style.width = W + "px";
-      if (el.offsetHeight <= W * 297 / 210) break;
-    }
-  }
-  const c = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: W });
-  holder.style.width = ""; el.style.width = "";
-  holder.innerHTML = "";
-  return c;
-}
-function addPage(pdf, canvas, first) {
-  if (!first) pdf.addPage();
-  const pw = 210, ph = 297;
-  let w = pw, h = canvas.height * pw / canvas.width;
-  if (h > ph) { h = ph; w = canvas.width * ph / canvas.height; }
-  pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pw - w) / 2, 0, w, h);
-}
-
 function buildClone() {
   const clone = document.getElementById("sheet").cloneNode(true);
   clone.removeAttribute("id");
@@ -470,14 +458,116 @@ function buildClone() {
   if (ans.some(x => x === null)) { const n = document.createElement("p"); n.textContent = "未填完："+ans.filter(x=>x!==null).length+"/26 題"; n.style.fontWeight="bold"; clone.querySelector("h1").after(n); }
   return clone;
 }
-async function makePdfImage() {
-  await document.fonts.ready;
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-  addPage(pdf, await snap(buildClone(), true), true);
-  if (document.getElementById("withScore").checked) addPage(pdf, await snap(buildScorePage()), false);
+const FONT_BASE = "../fonts/";
+let FONT = null;
+function toB64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function loadFont() {
+  if (FONT) return FONT;
+  const get = async n => { const r = await fetch(FONT_BASE + n, {credentials:"omit"}); if (!r.ok) throw new Error("font " + r.status); return r.arrayBuffer(); };
+  const [r, b, cl] = await Promise.all([get("TC-Regular.ttf"), get("TC-Bold.ttf"), get("chars.txt")]);
+  const f1 = new FontFace("tcpdf", r.slice(0), { weight: "400" }), f2 = new FontFace("tcpdf", b.slice(0), { weight: "700" });
+  await Promise.all([f1.load(), f2.load()]); document.fonts.add(f1); document.fonts.add(f2);
+  FONT = { r: toB64(r), b: toB64(b), set: new Set(new TextDecoder().decode(cl)) };
+  return FONT;
+}
+// 把排好版的 DOM 頁面逐一畫進 PDF（文字為真正的文字，線條為向量）
+function drawDom(pdf, root) {
+  const o = root.getBoundingClientRect();
+  const S = Math.min(200 / o.width, 287 / o.height);
+  const left = (210 - o.width * S) / 2;
+  const X = v => left + (v - o.left) * S, Y = v => 5 + (v - o.top) * S;
+  const col = c => { const m = c.match(/[\d.]+/g); return m ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null; };
+  const els = [root, ...root.querySelectorAll("*")];
+  // 1) 背景與框線
+  for (const e of els) {
+    const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    const round = parseFloat(cs.borderTopLeftRadius) >= Math.min(r.width, r.height) / 2 - 1;
+    const bg = col(cs.backgroundColor);
+    if (bg && bg.a > 0 && !(bg.r > 250 && bg.g > 250 && bg.b > 250)) {
+      pdf.setFillColor(bg.r, bg.g, bg.b);
+      if (round) pdf.ellipse(X(r.left + r.width / 2), Y(r.top + r.height / 2), r.width * S / 2, r.height * S / 2, "F");
+      else pdf.rect(X(r.left), Y(r.top), r.width * S, r.height * S, "F");
+    }
+    const sides = [["Top", r.left, r.top, r.right, r.top], ["Right", r.right, r.top, r.right, r.bottom], ["Bottom", r.left, r.bottom, r.right, r.bottom], ["Left", r.left, r.top, r.left, r.bottom]];
+    if (round) {
+      const w = parseFloat(cs.borderTopWidth), c = col(cs.borderTopColor);
+      if (w > 0 && cs.borderTopStyle !== "none" && c && c.a > 0) {
+        pdf.setDrawColor(c.r, c.g, c.b); pdf.setLineWidth(w * S);
+        if (r.width / r.height < 1.3) pdf.ellipse(X(r.left + r.width / 2), Y(r.top + r.height / 2), (r.width - w) * S / 2, (r.height - w) * S / 2, "S");
+        else { const rad = (r.height - w) * S / 2; pdf.roundedRect(X(r.left + w / 2), Y(r.top + w / 2), (r.width - w) * S, (r.height - w) * S, rad, rad, "S"); } // 長條形外框：畫圓角膠囊，不壓到字
+      }
+    } else for (const [sd, x1, y1, x2, y2] of sides) {
+      const w = parseFloat(cs["border" + sd + "Width"]), st = cs["border" + sd + "Style"], c = col(cs["border" + sd + "Color"]);
+      if (!(w > 0) || st === "none" || st === "hidden" || !c || c.a === 0) continue;
+      pdf.setDrawColor(c.r, c.g, c.b); pdf.setLineWidth(w * S);
+      if (st === "dashed") pdf.setLineDashPattern([w * 3 * S, w * 2 * S], 0);
+      const dx = sd === "Left" ? w / 2 : sd === "Right" ? -w / 2 : 0, dy = sd === "Top" ? w / 2 : sd === "Bottom" ? -w / 2 : 0;
+      pdf.line(X(x1 + dx), Y(y1 + dy), X(x2 + dx), Y(y2 + dy));
+      if (st === "dashed") pdf.setLineDashPattern([], 0);
+    }
+    if (e.matches("td.c.on .box")) { pdf.setFillColor(17, 17, 17); pdf.rect(X(r.left + 4), Y(r.top + 4), (r.width - 8) * S, (r.height - 8) * S, "F"); }
+    if (cs.textDecorationLine && cs.textDecorationLine.includes("underline")) {
+      const c = col(cs.color); pdf.setDrawColor(c.r, c.g, c.b); pdf.setLineWidth(0.6 * S);
+      for (const rr of e.getClientRects()) pdf.line(X(rr.left), Y(rr.bottom - 1.5), X(rr.right), Y(rr.bottom - 1.5));
+    }
+  }
+  // 2) 文字：逐字取位置，同一行連續的字合併成一段輸出
+  const ASC = 1151 / (1151 + 286);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let n;
+  while ((n = walker.nextNode())) {
+    const t = n.nodeValue; if (!t.trim()) continue;
+    const cs = getComputedStyle(n.parentElement); if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const fs = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight) >= 600, c = col(cs.color);
+    pdf.setFont("tcpdf", bold ? "bold" : "normal"); pdf.setFontSize(fs * S / 0.3528); pdf.setTextColor(c.r, c.g, c.b);
+    let run = "", rx = 0, rtop = null, rh = 0, lastRight = null;
+    const flush = () => { if (run.trim()) pdf.text(run, X(rx), Y(rtop + rh * ASC), { baseline: "alphabetic" }); run = ""; rtop = null; };
+    for (let i = 0; i < t.length; i++) {
+      range.setStart(n, i); range.setEnd(n, i + 1);
+      const rs = range.getClientRects(); if (!rs.length) continue;
+      const rr = rs[0]; if (!rr.width && t[i] !== " ") continue;
+      if (rtop === null || Math.abs(rr.top - rtop) > 1 || Math.abs(rr.left - lastRight) > 1.5) { flush(); rx = rr.left; rtop = rr.top; rh = rr.height; }
+      run += t[i]; lastRight = rr.right;
+    }
+    flush();
+  }
+}
+
+async function makePdfText() {
+  setStatus("載入文字型 PDF 字型…");
+  const font = await loadFont();
+  const {jsPDF} = window.jspdf;
+  const pdf = new jsPDF({unit:"mm",format:"a4",orientation:"portrait",putOnlyUsedFonts:true,compress:true});
+  pdf.addFileToVFS("TC-Regular.ttf",font.r); pdf.addFont("TC-Regular.ttf","tcpdf","normal");
+  pdf.addFileToVFS("TC-Bold.ttf",font.b); pdf.addFont("TC-Bold.ttf","tcpdf","bold");
+  pdf.setProperties({title:"SNAP-IV 匿名評量"});
+  const holder = document.getElementById("render");
+  const pages = [buildClone(),buildScorePage()];
+  for (const page of pages) {
+    if ([...page.textContent].some(ch=>ch.codePointAt(0)>=128 && !/\s/u.test(ch) && !font.set.has(ch))) {
+      throw new Error("有字元不在內建字型中，請使用「列印／另存文字 PDF」。");
+    }
+  }
+  holder.classList.add("pdftext");
+  try {
+    pages.forEach((page,i) => {
+      holder.replaceChildren(page); holder.style.width=page.style.width="794px";
+      if(i)pdf.addPage("a4","portrait");
+      drawDom(pdf,page);
+    });
+  } finally { holder.replaceChildren();holder.style.width="";holder.classList.remove("pdftext"); }
   return pdf;
 }
+function printTextPdf() {
+  const host=document.getElementById("nativePdf");
+  host.replaceChildren(...[buildClone(),buildScorePage()].map(el=>{const wrap=document.createElement("div");wrap.className="pdfPrintPage";wrap.append(el);return wrap;}));
+  window.print();
+  host.replaceChildren();
+}
+document.getElementById("nativePdfBtn").addEventListener("click",printTextPdf);
+
 document.getElementById("dl").addEventListener("click", async () => {
   const btn = document.getElementById("dl");
   const missing = ans.map((a, i) => a === null ? i : -1).filter(i => i >= 0);
@@ -486,12 +576,13 @@ document.getElementById("dl").addEventListener("click", async () => {
   btn.disabled = true;
   setStatus("產生 PDF 中…");
   try {
-    const pdf = await makePdfImage();
+    const pdf = await makePdfText();
     const t = new Date(), p2 = n => String(n).padStart(2, "0");
     const stamp = `${t.getFullYear() - 1911}${p2(t.getMonth() + 1)}${p2(t.getDate())}-${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}`;
     pdf.save(`SNAP-IV_匿名評量_${stamp}.pdf`);
     setStatus(missing.length ? `已下載（注意：第 ${missing.map(i => i + 1).join("、")} 題未填）` : "已下載 PDF");
   } catch (e) {
+    document.getElementById("nativePdfBtn").hidden = false;
     const c = e && e.code;
     setStatus(c === "declined" ? "已取消下載" : c === "rate_limited" ? "請稍候再試一次" : "下載失敗：" + (e && e.message || e));
   } finally {
