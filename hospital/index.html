@@ -10,6 +10,14 @@
 <script src="./html2canvas.min.js"></script>
 <script src="./jspdf.umd.min.js"></script>
 <style>
+ #scoreDialog{width:min(900px,calc(100% - 24px));max-height:90vh;max-height:90dvh;padding:0;border:1px solid #9eb5c5;border-radius:12px;color:#111}
+ #scoreDialog::backdrop{background:#12283c99}
+ .score-dialog-head{position:sticky;top:0;background:#203a51;color:white;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;z-index:2}
+ #scoreDialog .scorepage{width:100%;padding:18px clamp(12px,4vw,38px);font-family:inherit}
+ #scoreDialog .scorepage table{width:100%;table-layout:auto;overflow-wrap:anywhere}
+ #scoreDialog .scorepage th,#scoreDialog .scorepage td{font-size:clamp(12px,2.6vw,15px);padding:4px}
+ .review-button,.score-dialog-head button{border:1px solid #b2c8d8;border-radius:6px;background:#eef6fb;color:#183448;padding:7px 11px;font:inherit;cursor:pointer}
+ .review-button:disabled{opacity:.5;cursor:default}
   .other-detail{display:inline-flex;align-items:center;gap:4px;max-width:100%;flex-wrap:wrap}.other-detail input{width:min(100%,190px)}#render .other-detail{display:inline}
   .pilot{text-align:center;color:#244768;margin:0 0 10px;font-weight:700}.privacy{margin:12px 0;padding:10px 12px;border:1px solid #a7c4d7;border-radius:6px;background:#eff7fc;color:#244768;font-size:15px}.toolbar{background:#203a51!important}body{font-family:"Noto Serif CJK TC","Noto Serif TC","Microsoft JhengHei","PingFang TC",sans-serif!important}
   :root { --gray:#d6d6d6; --ink:#111; }
@@ -176,12 +184,16 @@
       <tbody id="tb2"></tbody>
     </table>
 
-    <div class="notes"><div>以上題目分 3 大區，第 1~9 題為注意力不足部分、第 10~18 題為過動、衝動部分、第 19~26 為反抗對立行為。</div></div>
+    <div class="notes"><div>以上題目分 3 大區，第 1~9 題為注意力不足部分、第 10~18 題為過動、衝動部分、第 19~26 為反抗對立行為。</div><div>這 3 區分別至少要有 6、6、4 題以上勾選「還算不少」，才是醫師認為需要進行其他進一步篩檢的標準。</div></div>
   </div>
 
   <div class="result" id="result"></div>
 </div>
 
+<dialog id="scoreDialog" aria-labelledby="scoreDialogLabel">
+  <div class="score-dialog-head"><strong id="scoreDialogLabel">填寫後查看</strong><button type="button" id="closeScore">返回作答表</button></div>
+  <div id="scoreBody"></div>
+</dialog>
 <div id="render" aria-hidden="true"></div>
 
 <script>
@@ -333,12 +345,18 @@ function renderResult() {
      <div class="ctl">孩子性別：<span class="seg" data-g="s"><button data-v="0" class="${sex === 0 ? "on" : ""}">男</button><button data-v="1" class="${sex === 1 ? "on" : ""}">女</button></span></div>
      <div class="ctl">孩子年級：<select id="gradeSel"><option value="">請選擇</option>${GRADES.map((g, i) => `<option value="${i + 1}" ${grade === i + 1 ? "selected" : ""}>${g}</option>`).join("")}</select></div>
      <label class="opt"><input type="checkbox" id="withScore" ${checked ? "checked" : ""}> 附上計分頁（選填，供專業人員使用）</label>
-     <div class="hint">作答時不顯示計分結果。預設下載的 PDF 只包含作答內容。</div>`;
+     <div class="ctl"><button type="button" class="review-button" id="viewScore" ${done===26 ? "" : "disabled"}>查看計分、常模與備註</button></div>
+     <div class="hint">填完 26 題後可另外查看。預設下載的 PDF 只包含作答內容。</div>`;
   el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
     const g = b.parentElement.dataset.g;
     if (g === "r") rater = b.dataset.v; else sex = +b.dataset.v;
     renderResult();
   }));
+  el.querySelector("#viewScore").addEventListener("click", () => {
+    if (ans.some(a => a === null)) return;
+    document.getElementById("scoreBody").replaceChildren(buildScorePage());
+    document.getElementById("scoreDialog").showModal();
+  });
   el.querySelector("#gradeSel").addEventListener("change", e => { grade = e.target.value ? +e.target.value : null; renderResult(); });
 }
 renderResult();
@@ -359,6 +377,10 @@ document.getElementById("today").addEventListener("click", () => {
   const set = (k, v) => document.querySelector(`#sheet input[data-k="${k}"]`).value = v;
   set("y", t.getFullYear() - 1911); set("m", t.getMonth() + 1); set("d", t.getDate());
 });
+
+const review = document.getElementById("scoreDialog");
+document.getElementById("closeScore").addEventListener("click", () => review.close());
+review.addEventListener("close", () => document.getElementById("scoreBody").replaceChildren());
 
 const statusEl = document.getElementById("status");
 function setStatus(s) { statusEl.textContent = s; }
@@ -392,9 +414,9 @@ function buildScorePage() {
     <table><tr><th>分量表</th><th>總分</th><th>平均分</th><th>切截點</th><th>結果</th></tr>${aRows}</table>
     <div class="foot">
       <div class="li"><span class="dot">●</span>注意力＋過動總分：第 1–18 題加總（0–54），嚴重度分級參考加拿大 ADHD 資源聯盟（CADDRA）SNAP-IV 計分指引。</div>
-      <div class="li"><span class="dot">●</span>方法 A：分量表總分對照劉昱志、劉士愷、商志雍、林健禾、杜長齡、高淑芬（2006）台灣常模（台灣精神醫學 20(4):290–304），依年級、性別、填表人；總分 ≥ P95 為建議切截點，T>60／T>70 分別為高於平均 1／2 個標準差。</div>
+      <div class="li"><span class="dot">●</span>方法 A：分量表總分對照劉昱志、劉士愷、商志雍、林健禾、杜長齡、高淑芬（2006）台灣常模（台灣精神醫學 20(4):290–304），依年級、性別、填表人；總分 ≥ P95 為建議切截點，T>60／T>70 分別為高於平均 1／2 個標準差。常模適用國小一年級至國中二年級。</div>
       <div class="li"><span class="dot">●</span>方法 B：各分區勾選 2 或 3 分的題數，分別至少 6、6、4 題。</div>
-      <div class="li"><span class="dot">●</span>方法 C：Swanson 暫定 5% 切截點（平均分）。</div>
+      <div class="li"><span class="dot">●</span>方法 C：Swanson 的暫定 5% 切截點（美國樣本，各分量表平均分）。</div>
       ${grade === 9 ? '<div class="li"><b><span class="dot">●</span>台灣常模只到國二，國三無常模，本結果以國二常模參考，判讀請保守，建議以方法 B 為主要參考。</b></div>' : ""}
       ${r === "teacher" && grade === 7 && sex === 1 ? '<div class="li"><span class="dot">●</span>原論文國一女生老師版 T60/T70 疑為誤植，未列出。</div>' : ""}
       <div class="li"><span class="dot">●</span>本量表為篩檢工具，結果達標準代表建議由兒童心智科／身心科醫師進一步評估，不等於診斷。</div>
