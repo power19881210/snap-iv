@@ -47,8 +47,8 @@
   tr.g td.no, tr.g td.txt { background:var(--gray); }
   td.sc { text-align:center; cursor:pointer; width:44px; -webkit-tap-highlight-color:transparent; }
   td.odd01 { background:var(--gray); }
-  .num { display:inline-block; width:26px; height:24px; line-height:22px; border:1.5px solid #777; border-radius:50%; color:transparent; }
-  td.sc.on .num { border-color:#111; color:#111; font-weight:700; }
+  .num { display:inline-block; width:26px; height:24px; line-height:22px; border:1.5px solid transparent; border-radius:4px; color:var(--ink); }
+  td.sc.on .num { border-color:#244768; background:#dbeaf5; color:#172f46; font-weight:700; }
   td.sc:hover .num { background:rgba(0,0,0,.06); }
   tr.missing td.no { color:#c0392b; font-weight:700; }
   tbody.ad tr:first-child td { border-top:1.5px dashed #555; }
@@ -235,7 +235,7 @@ function buildRows() {
     let h = `<td class="no">${i + 1}.</td><td class="txt">${t}</td>`;
     for (let v = 0; v < 4; v++) {
       const odd = i >= 18 && v < 2 ? " odd01" : "";
-      h += `<td class="sc${odd}" data-v="${v}" tabindex="0" role="button" aria-pressed="false" aria-label="第 ${i+1} 題：${["完全沒有","有一點點","還算不少","非常的多"][v]}"><span class="num" aria-hidden="true">●</span></td>`;
+      h += `<td class="sc${odd}" data-v="${v}" tabindex="0" role="button" aria-pressed="false" aria-label="第 ${i+1} 題，選項 ${v+1}：${["完全沒有","有一點點","還算不少","非常的多"][v]}"><span class="num" aria-hidden="true">${v + 1}</span></td>`;
     }
     tr.innerHTML = h;
     (i < 18 ? tb1 : tb2).appendChild(tr);
