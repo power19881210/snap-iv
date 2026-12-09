@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>高功能自閉症／亞斯伯格症行為檢核表試用版（國小版）</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #eceae6; color: #222; font: 1rem/1.6 system-ui, sans-serif; }
+header { background: #2b2b2b; color: white; padding: .7rem max(1rem, calc((100% - 760px) / 2)); }
+header a { color: inherit; }
+main { max-width: 800px; margin: 1rem auto 3rem; padding: clamp(1rem, 4vw, 2rem); background: white; }
+h1 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.35; margin-top: 0; }
+h2 { font-size: 1.2rem; }
+fieldset { padding: .65rem .75rem .85rem; margin: 0 0 .85rem; border: 1px solid #ccc; border-radius: .45rem; min-width: 0; scroll-margin-top: 1rem; }
+legend { padding: 0 .3rem; font-weight: 650; max-width: 100%; }
+.options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+label { display: flex; align-items: center; gap: .3em; min-height: 44px; padding: .3rem; border: 1px solid #ccc; border-radius: .35rem; cursor: pointer; }
+label:has(:checked) { background: #e8f2ff; border-color: #2863a3; }
+input { margin: 0; accent-color: #22558b; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+button { font: inherit; padding: .5rem .85rem; border: 1px solid #555; border-radius: .35rem; background: white; cursor: pointer; }
+button[type=submit] { background: #2b2b2b; color: white; }
+#result { margin-top: 1rem; padding: 1rem; background: #f5f4f1; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { header, .actions, #progress { display: none; } main { margin: 0; padding: 0; } fieldset, #result { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header><a href="../">返回 SNAP-IV</a></header>
+<main>
+<h1>高功能自閉症／亞斯伯格症行為檢核表試用版（國小版）</h1>
+<p>依 2009 年 9 月國小版試用表。請依學生最近半年來的行為表現，每題選一項。作答只在目前網頁中處理。</p>
+<form id="assessment" autocomplete="off">
+<p id="progress">已作答 0／55 題</p>
+<div id="questions"></div>
+<div class="actions">
+<button type="submit">計算分數</button>
+<button type="reset">清除作答</button>
+</div>
+</form>
+<section id="result" tabindex="-1" hidden aria-labelledby="result-title">
+<h2 id="result-title">原始分數</h2>
+<dl id="scores"></dl>
+<p>此版本未提供切截分數，請依正式量表手冊與專業評估解讀。</p>
+</section>
+</main>
+<script>
+const domains = { S: '社會領域', C: '溝通領域', B: '行為領域' };
+const questions = [
+  ['B', '對某些事物有異於常人的特殊偏好並造成困擾。'],
+  ['S', '一個人獨處或自己玩。'],
+  ['S', '會和年齡差不多大的孩子玩在一起。', true],
+  ['S', '和他說話的時候，他會看著你。', true],
+  ['S', '會有眼神空洞的現象。'],
+  ['B', '會重覆不斷地做出同樣的動作、發出同樣的聲音或說同樣的話。'],
+  ['B', '對聲音有特別的反應（如，對某些聲音很敏感，對某些聲音則聽而不聞）。'],
+  ['B', '對味覺的反應特別敏感（如，過度的偏食、挑食）。'],
+  ['S', '會體貼人，為人著想。', true],
+  ['C', '會重覆說（或背誦）一些和當時場合無關的話。'],
+  ['C', '在和別人說話的時候，會接續別人的話題往下說。', true],
+  ['C', '有需求的時候，只會重複特定的語句，不會變換其他的表達方式。'],
+  ['C', '與人交談時，只談自己感興趣的事情，而不理會他人的反應。'],
+  ['C', '說話像大人或學究，或過度使用正確的文法。'],
+  ['C', '聽不懂同儕間常用的笑話或雙關語。'],
+  ['C', '照字面解釋話語。'],
+  ['C', '口語表現出他懂得的比實際上做的多的樣子。'],
+  ['C', '開始說話時，會很突兀地、不像一般人會先有個招呼，就直接講他想講的東西，讓人覺得很奇怪。'],
+  ['S', '很難和人建立關係，且無法以害羞、注意力或缺乏經驗去解釋。'],
+  ['C', '會問一些不合宜（如場合、內容等）的問題。'],
+  ['S', '面部表情很少或不適當。'],
+  ['S', '在交朋友或維持友誼上顯得很少或沒有能力。'],
+  ['S', '對別人說的話或別人感興趣的事很少有興趣。'],
+  ['S', '不易了解別人的感受。'],
+  ['B', '覺得不知所措、困惑，尤其是人多或被要求的情境。'],
+  ['B', '對自己在意的事情，會要求別人按照他的方式照作（如教條、規範、例行事務等）。'],
+  ['S', '對批評過於敏感。'],
+  ['S', '不易理解一般日常生活中非明文規定的社會規則。'],
+  ['B', '對大聲或非預期的聲音有不尋常的反應（如大叫、生氣或退縮）。'],
+  ['B', '有觸覺敏感（如不喜歡被別人碰觸或不能忍受衣服上的標籤等）。'],
+  ['B', '對不易覺察的氣味有過度的反應。'],
+  ['B', '日常生活中會有現實與幻想夾雜，令人不易區辨的情況。'],
+  ['C', '會告狀，但不會選擇適當的方式或時機。'],
+  ['B', '過度熱衷於收集或閱讀感興趣事物的相關知識。'],
+  ['B', '表現出焦慮不安的樣子或容易過度緊張。'],
+  ['S', '會錯誤解讀別人的面部表情或姿勢動作。'],
+  ['S', '交談時無法保持適當的距離。'],
+  ['B', '在視覺方面有特別的反應（如，對某些東西很敏感，對某些東西則視而不見）。'],
+  ['S', '會搞不清楚狀況而做出不適當的反應。'],
+  ['S', '在理解複雜的情緒（如，尷尬、慚愧、不自在）上有困難。'],
+  ['S', '在表現複雜的情緒（如，尷尬、慚愧、不自在）上有困難。'],
+  ['C', '聽不懂同儕間諷刺的話。'],
+  ['S', '顯現出比較喜歡和大人同處而不是同儕。'],
+  ['B', '例行事物被改變時會有抗拒、焦慮或生氣等反應。'],
+  ['B', '當呈現圖片或書面文字時學習得最好。'],
+  ['C', '會說謊，但是容易被識破（說謊的能力差）。'],
+  ['C', '說話時描述過多的細節。'],
+  ['S', '對不感興趣的事情，會不掩飾的表現不耐煩或粗魯的態度。'],
+  ['S', '在談話或聊天時有情感的共鳴（如用表情或聲音回應）。', true],
+  ['S', '表現出反社會的行為，如唱反調、挑釁、說威脅的話語等。'],
+  ['B', '有憂鬱或自殺傾向。'],
+  ['B', '對需要精細動作的書寫或其他工作（如打字）有困難。'],
+  ['B', '粗大動作顯得笨拙不協調或平衡感差（如律動、跑步等）。'],
+  ['S', '在需要安靜的場合，會顯得無法專心、坐不住的樣子。'],
+  ['S', '集中注意力的時間不長。']
+];
+const frequencies = ['總是如此', '經常如此', '偶爾如此', '從不如此'];
+const form = document.querySelector('#assessment');
+const progress = document.querySelector('#progress');
+const result = document.querySelector('#result');
+const scores = document.querySelector('#scores');
+
+document.querySelector('#questions').innerHTML = questions.map(([, prompt], index) => {
+  const number = index + 1;
+  const options = frequencies.map((frequency, position) =>
+    `<label><input type="radio" name="q${number}" value="${position}" required>${frequency}</label>`
+  ).join('');
+  return `<fieldset><legend>${number}. ${prompt}</legend><div class="options">${options}</div></fieldset>`;
+}).join('');
+
+form.addEventListener('change', () => {
+  const answered = form.querySelectorAll('input:checked').length;
+  progress.textContent = `已作答 ${answered}／${questions.length} 題`;
+  result.hidden = true;
+});
+
+form.addEventListener('reset', () => {
+  progress.textContent = `已作答 0／${questions.length} 題`;
+  result.hidden = true;
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const answers = new FormData(form);
+  const points = { S: 0, C: 0, B: 0 };
+  const counts = { S: 0, C: 0, B: 0 };
+  questions.forEach(([domain, , reverse], index) => {
+    const position = Number(answers.get(`q${index + 1}`));
+    points[domain] += reverse ? position : 3 - position;
+    counts[domain]++;
+  });
+  const total = Object.values(points).reduce((sum, score) => sum + score, 0);
+  const rows = [['總分', total, questions.length * 3], ...Object.entries(domains).map(
+    ([key, name]) => [name, points[key], counts[key] * 3]
+  )];
+  scores.innerHTML = rows.map(([name, score, max]) => `<dt>${name}</dt><dd>${score}／${max}</dd>`).join('');
+  result.hidden = false;
+  result.focus();
+});
+</script>
+</body>
+</html>
