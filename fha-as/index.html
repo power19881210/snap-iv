@@ -28,12 +28,16 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @page { size: A4; margin: 14mm; }
 @media print {
-  body { background: white; color: black; font-size: 10pt; }
-  header, .actions, #progress, #save-pdf { display: none; }
+  body { background: white; color: black; font-size: 9pt; }
+  header, .actions, #progress, #page-status, #save-pdf { display: none; }
+  .paper-page[hidden] { display: block; }
+  .question-page { break-before: page; }
+  .question-page h2 { margin: 0 0 .4rem; }
   main { max-width: none; margin: 0; padding: 0; }
   h1 { font-size: 16pt; }
   fieldset, #result { break-inside: avoid; }
-  fieldset { margin-bottom: .35rem; padding: .15rem .4rem .25rem; }
+  fieldset { margin: 0 0 2px; padding: 0; border: 0; border-bottom: 1px solid #ddd; line-height: 1.15; }
+  legend { padding: 0; }
   .options { display: block; }
   .options label { display: none; }
   .options label:has(:checked) { display: block; min-height: 0; padding: 0; border: 0; background: transparent; }
@@ -46,13 +50,19 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 <header><a href="../forms/">量表入口</a>　<a href="../">返回 SNAP-IV</a></header>
 <main>
 <h1>高功能自閉症／亞斯伯格症行為檢核表試用版（國小版）</h1>
-<p>依 2009 年 9 月國小版試用表。請依學生最近半年來的行為表現，每題選一項。作答只在目前網頁中處理。</p>
-<form id="assessment" autocomplete="off">
-<p id="progress">已作答 0／55 題</p>
+<p id="page-status" role="status">第 1／4 頁</p>
+<form id="assessment" autocomplete="off" novalidate>
+<p id="progress" hidden>已作答 0／55 題</p>
+<section class="paper-page">
+<h2 tabindex="-1">填表說明</h2>
+<p>依 2009 年 9 月國小版試用表。請依學生最近半年來的行為表現，每題選一項，並確認沒有漏答。</p>
+<p>作答只在目前網頁中處理。</p>
+</section>
 <div id="questions"></div>
 <div class="actions">
-<button type="submit">計算分數</button>
-<button type="reset">清除作答</button>
+<button id="previous-page" type="button" hidden>上一頁</button>
+<button id="next-page" type="submit">開始作答</button>
+<button id="reset-assessment" type="reset" hidden>清除作答</button>
 </div>
 </form>
 <section id="result" tabindex="-1" hidden aria-labelledby="result-title">
@@ -129,13 +139,47 @@ const scores = document.querySelector('#scores');
 
 document.querySelector('#save-pdf').addEventListener('click', () => window.print());
 
-document.querySelector('#questions').innerHTML = questions.map(([, prompt], index) => {
+const questionMarkup = questions.map(([, prompt], index) => {
   const number = index + 1;
   const options = frequencies.map((frequency, position) =>
     `<label><input type="radio" name="q${number}" value="${position}" required>${frequency}</label>`
   ).join('');
   return `<fieldset><legend>${number}. ${prompt}</legend><div class="options">${options}</div></fieldset>`;
-}).join('');
+});
+const ranges = [[1, 21], [22, 50], [51, questions.length]];
+document.querySelector('#questions').innerHTML = ranges.map(([first, last]) =>
+  `<section class="paper-page question-page" hidden>
+    <h2 tabindex="-1">第 ${first}–${last} 題</h2>
+    ${questionMarkup.slice(first - 1, last).join('')}
+  </section>`
+).join('');
+
+const pages = Array.from(form.querySelectorAll('.paper-page'));
+const pageStatus = document.querySelector('#page-status');
+const previous = document.querySelector('#previous-page');
+const next = document.querySelector('#next-page');
+const reset = document.querySelector('#reset-assessment');
+let currentPage = 0;
+
+function showPage(index) {
+  currentPage = index;
+  pages.forEach((page, pageIndex) => { page.hidden = pageIndex !== index; });
+  pageStatus.textContent = `第 ${index + 1}／${pages.length} 頁`;
+  previous.hidden = progress.hidden = reset.hidden = index === 0;
+  next.textContent = index === 0 ? '開始作答' : index === pages.length - 1 ? '計算分數' : '下一頁';
+  result.hidden = true;
+  pages[index].querySelector('h2').focus();
+}
+
+previous.addEventListener('click', () => showPage(currentPage - 1));
+
+function validatePage(index) {
+  const missing = pages[index].querySelector('input:invalid');
+  if (!missing) return true;
+  if (index !== currentPage) showPage(index);
+  missing.reportValidity();
+  return false;
+}
 
 form.addEventListener('change', () => {
   const answered = form.querySelectorAll('input:checked').length;
@@ -145,11 +189,17 @@ form.addEventListener('change', () => {
 
 form.addEventListener('reset', () => {
   progress.textContent = `已作答 0／${questions.length} 題`;
-  result.hidden = true;
+  showPage(0);
 });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (!validatePage(currentPage)) return;
+  if (currentPage < pages.length - 1) {
+    showPage(currentPage + 1);
+    return;
+  }
+  if (!pages.every((_, index) => validatePage(index))) return;
   const answers = new FormData(form);
   const points = { S: 0, C: 0, B: 0 };
   const counts = { S: 0, C: 0, B: 0 };
