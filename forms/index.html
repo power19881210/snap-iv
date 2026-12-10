@@ -55,6 +55,15 @@ html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; 
   .note { display: flex; gap: .7rem; font-size: .9rem; color: var(--muted); }
   .note svg { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; color: #3f7f6f; margin-top: .15rem; }
   .note b { color: var(--ink); display: block; margin-bottom: .1rem; }
+  .about { margin-top: 1.4rem; background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.2rem 1.3rem 1.1rem; }
+  .about h2 { font-size: 1.08rem; margin: 0 0 .2rem; }
+  .about .by { color: var(--muted); font-size: .9rem; margin: 0 0 .9rem; }
+  .about dl { margin: 0; display: grid; gap: .75rem; }
+  .about dt { font-weight: 700; font-size: .95rem; }
+  .about dd { margin: .15rem 0 0; font-size: .92rem; line-height: 1.75; color: #333; }
+  .about dd ul { margin: .3rem 0 0; padding-left: 1.3rem; display: block; }
+  .about dd ul li { display: list-item; list-style: disc; margin: 0 0 .3rem; padding: 0; }
+  .about .heart { border-left: 4px solid #1f6f5c; background: #f2f8f6; padding: .6rem .8rem; border-radius: 0 .5rem .5rem 0; }
   footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 1rem 2.5rem; }
   @media (prefers-reduced-motion: reduce) { a.card, .go svg { transition: none; } a.card:hover { transform: none; } }
 </style>
@@ -136,7 +145,26 @@ html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; 
     <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>資料不上傳</b>填答只在您的裝置上計分，網站不保存任何資料；下載的 PDF 請妥善保管。</div></div>
     <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg><div><b>請用外部瀏覽器開啟</b>LINE 內建瀏覽器可能無法下載 PDF，請改用 Chrome 或 Safari。</div></div>
   </div>
+  <section class="about">
+    <h2>關於本站</h2>
+    <p class="by">屏東縣復興國小 專輔老師 張育宏 與 Claude 協作製作</p>
+    <dl>
+      <dt>版權與使用範圍</dt>
+      <dd>各量表的題目、計分方式與常模，著作權歸原編製者與原出版單位所有；本站只是將紙本量表轉為線上填寫與計分的輔助工具，並於各頁註明原作者與出處。本站為<b>非營利</b>用途，僅供學校輔導、教育與親師溝通使用，不收取任何費用，也請勿用於商業目的。如原作者或出版單位認為有不妥之處，歡迎告知，將立即修正或下架。</dd>
+      <dt>與醫療的關係</dt>
+      <dd>這些量表都是<b>篩檢工具，不是診斷</b>。分數只是協助我們「看見」孩子可能需要的幫忙：
+        <ul>
+          <li>結果達標準或明顯偏高：建議與家長討論後，轉介兒童心智科／身心科醫師進一步評估，並帶著下載的 PDF 一起就診。</li>
+          <li>結果未達標準但老師、家長仍有擔心：請以實際觀察為主，持續記錄並與輔導室討論，必要時仍可就醫諮詢。</li>
+          <li>診斷、用藥與治療，一律由醫師依臨床評估決定；學校端不以量表分數為孩子貼標籤或作為處分依據。</li>
+        </ul>
+      </dd>
+      <dt>個人資料</dt>
+      <dd>網頁不上傳、不保存任何填答資料；下載的 PDF 含有孩子的個人資訊，請只交給需要的家長、老師、輔導人員或醫師，並妥善保管。</dd>
+      <dd class="heart"><b>一切以孩子的最佳利益為考量。</b>評估的目的不是比較或分類，而是更了解孩子的需要，讓家庭、學校與醫療一起合作，減少孩子在學習與生活上的阻礙，讓孩子可以過得更好。</dd>
+    </dl>
+  </section>
 </main>
-<footer>各量表著作權屬原編製者，僅供教育與非商業用途</footer>
+<footer>屏東縣復興國小 專輔老師 張育宏 與 Claude 協作｜各量表著作權歸原作者所有｜非營利使用</footer>
 </body>
 </html>
