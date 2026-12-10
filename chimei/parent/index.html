@@ -220,7 +220,7 @@ textarea { min-height: 90px; resize: vertical; }
 <div class="result" id="result"></div>
 </form>
 <div id="endDl"><button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">⚠ 答案不會自動保存，關掉網頁就會消失，請務必下載 PDF。</p></div>
-<p class="credit">線上版製作：張育宏｜原問卷：奇美醫學中心精神醫學部（2023/02/02 修訂）｜SNAP-IV：James M. Swanson 等人著，高淑芬 譯</p>
+<p class="credit">原問卷：奇美醫學中心精神醫學部（2023/02/02 修訂）｜SNAP-IV：James M. Swanson 等人著，高淑芬 譯</p>
 </main>
 <div id="render" aria-hidden="true"></div>
 
@@ -412,7 +412,7 @@ form.addEventListener("change", () => { applyShow(); autoAge(); updateScore(); r
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const blank = (v, w) => `<span class="bl" style="min-width:${w}px">${esc(v) || "&nbsp;"}</span>`;
 const cb = (on, label) => `<span class="cb">${on ? "<i></i>" : ""}</span>${label}`;
-const footer = n => `<div class="foot"><span class="l">線上版製作：${esc(CREDIT)}</span><span class="n">${n}</span><span class="r">${ORG}</span></div>`;
+const footer = n => `<div class="foot"><span class="n">${n}</span><span class="r">${ORG}</span></div>`;
 const letterHtml = () => `<div class="lt">${LETTER[0]}</div>` + LETTER.slice(1).map(t => `<p class="lp">${t}</p>`).join("");
 const opts = (D, key, list, sep = " ") => list.map(x => cb(D[key] === x, x)).join(sep);
 
