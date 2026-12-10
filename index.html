@@ -39,6 +39,14 @@
   .w-name { width:220px; } .w-y { width:52px; text-align:center; } .w-md { width:36px; text-align:center; } .w-other { width:170px; }
   .rel { display:inline-block; padding:0 6px; margin:0 4px; border:1.5px solid transparent; border-radius:999px; cursor:pointer; user-select:none; }
   .rel.on { border-color:#111; }
+  #sheet .rel { border:1.5px dashed #8a9a96; background:#f3f6f5; padding:1px 8px; }
+  #sheet .rel:hover { background:#e6eeeb; }
+  #sheet .rel.on { border:1.5px solid #111; background:transparent; font-weight:700; }
+  .rel-hint { display:none; color:#c0392b; font-size:14px; font-weight:700; margin-left:6px; white-space:nowrap; }
+  #sheet .relrow.need { outline:2px solid #c0392b; outline-offset:3px; border-radius:6px; background:#fff3f1; }
+  #sheet .relrow.need .rel-hint { display:inline; }
+  @keyframes shake { 0%,100% { transform:none } 25% { transform:translateX(-5px) } 75% { transform:translateX(5px) } }
+  #sheet .relrow.shake { animation:shake .35s 2; }
 
   table { width:100%; border-collapse:collapse; margin-top:14px; font-size:16px; }
   th { font-weight:400; font-size:14px; line-height:1.5; padding:0 2px 4px; color:#333; width:44px; }
@@ -48,7 +56,7 @@
   tr.g td.no, tr.g td.txt { background:var(--gray); }
   td.sc { text-align:center; cursor:pointer; width:44px; -webkit-tap-highlight-color:transparent; }
   td.odd01 { background:var(--gray); }
-  .num { display:inline-block; width:26px; height:24px; line-height:22px; border:1.5px solid transparent; border-radius:50%; }
+  .num { display:inline-block; width:28px; height:28px; line-height:25px; border:1.8px solid transparent; border-radius:50%; }
   td.sc.on .num { border-color:#111; font-weight:700; }
   td.sc:hover .num { background:rgba(0,0,0,.06); }
   tr.missing td.no { color:#c0392b; font-weight:700; }
@@ -105,6 +113,7 @@
   .relrow .nw { white-space:nowrap; }
   .relrow .w-other { flex:1; min-width:120px; }
   #render .relrow { flex-wrap:nowrap; }
+  #render .sheet .num { width:22px; height:22px; line-height:19px; }
   #render .relrow .print-val { flex:1; min-width:0 !important; text-align:left; }
   #render h1 { font-size:28px; margin:0 0 6px; }
   #render .author { font-size:13.5px; line-height:1.5; }
@@ -125,7 +134,7 @@
     #sheet table { font-size:14.5px; }
     #sheet th { font-size:12px; width:34px; }
     #sheet td.sc { width:34px; }
-    #sheet .num { width:24px; }
+    #sheet .num { width:26px; height:26px; line-height:23px; }
     #sheet .w-name { width:150px; }
     #sheet .notes { font-size:14px; line-height:1.9; }
   }
@@ -168,7 +177,7 @@
         <span>填表人姓名：<input class="line-input w-name" data-k="name"></span>
         <span>填表時間：<input class="line-input w-y" data-k="y" inputmode="numeric">年<input class="line-input w-md" data-k="m" inputmode="numeric">月<input class="line-input w-md" data-k="d" inputmode="numeric">日<button type="button" class="today-btn no-print" id="today">今天</button></span>
       </div>
-      <div class="relrow"><span class="nw">與受試者的關係(請圈選)：</span><span class="rel" data-rel="parent">父/母親</span><span class="rel" data-rel="teacher">老師</span><span class="rel" data-rel="other">其他／其他監護人</span><span class="nw">，請說明職稱</span><input class="line-input w-other" data-k="other"></div>
+      <div class="relrow"><span class="nw">與受試者的關係(請圈選)：</span><span class="rel" data-rel="parent">父/母親</span><span class="rel" data-rel="teacher">老師</span><span class="rel" data-rel="other">其他／其他監護人</span><span class="nw">，請說明職稱</span><span class="rel-hint no-print">← 請點選一項</span><input class="line-input w-other" data-k="other"></div>
       <div>請選擇一個代碼，最能表達在過去的一個星期中，您孩子的狀況…</div>
     </div>
 
@@ -255,11 +264,13 @@ document.querySelector("table").addEventListener("click", e => {
   ans[i] = ans[i] === v ? null : v;
   tr.querySelectorAll("td.sc").forEach(c => c.classList.toggle("on", +c.dataset.v === ans[i]));
   tr.classList.remove("missing");
+  if (!rel) document.querySelector("#sheet .relrow").classList.add("need");
   renderResult();
 });
 document.querySelectorAll(".rel").forEach(el => el.addEventListener("click", () => {
   rel = rel === el.dataset.rel ? null : el.dataset.rel;
   document.querySelectorAll(".rel").forEach(x => x.classList.toggle("on", x.dataset.rel === rel));
+  if (rel) document.querySelector("#sheet .relrow").classList.remove("need", "shake");
 }));
 
 const FONT_BASE = "fonts/";
@@ -371,6 +382,7 @@ document.querySelectorAll(".rel").forEach(el => el.addEventListener("click", () 
 
 document.getElementById("clear").addEventListener("click", () => {
   ans.fill(null); rel = null; rater = null; grade = null; sex = null;
+  document.querySelector("#sheet .relrow").classList.remove("need", "shake");
   document.querySelectorAll("td.sc.on, .rel.on").forEach(x => x.classList.remove("on"));
   document.querySelectorAll("tr.missing").forEach(x => x.classList.remove("missing"));
   document.querySelectorAll("#sheet input").forEach(x => x.value = "");
@@ -600,6 +612,13 @@ async function makePdf() {
 
 document.getElementById("dl").addEventListener("click", async () => {
   const btn = document.getElementById("dl");
+  if (!rel) {
+    const row = document.querySelector("#sheet .relrow");
+    row.classList.remove("shake"); void row.offsetWidth; row.classList.add("need", "shake");
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    setStatus("請先圈選「與受試者的關係」（父/母親、老師或其他），再下載 PDF");
+    return;
+  }
   const missing = ans.map((a, i) => a === null ? i : -1).filter(i => i >= 0);
   document.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle("missing", missing.includes(+tr.dataset.i)));
   btn.disabled = true;
