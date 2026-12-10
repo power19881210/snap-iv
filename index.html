@@ -55,8 +55,6 @@
   td.txt { padding-left:2px; }
   tr.g td { background:var(--gray); }
   td.sc { text-align:center; cursor:pointer; width:44px; -webkit-tap-highlight-color:transparent; }
-  td.odd01 { background:#e9e9e9; }
-  tr.g td.odd01 { background:#bcbcbc; }
   .num { display:inline-block; width:28px; height:28px; line-height:25px; border:1.8px solid transparent; border-radius:50%; }
   td.sc.on .num { border-color:#111; font-weight:700; }
   td.sc:hover .num { background:rgba(0,0,0,.06); }
@@ -249,8 +247,7 @@ function buildRows() {
     if (i % 2 === 0) tr.className = "g";
     let h = `<td class="no">${i + 1}.</td><td class="txt">${t}</td>`;
     for (let v = 0; v < 4; v++) {
-      const odd = i >= 18 && v < 2 ? " odd01" : "";
-      h += `<td class="sc${odd}" data-v="${v}"><span class="num">${v}</span></td>`;
+      h += `<td class="sc" data-v="${v}"><span class="num">${v}</span></td>`;
     }
     tr.innerHTML = h;
     (i < 18 ? tb1 : tb2).appendChild(tr);
