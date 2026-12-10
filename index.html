@@ -633,6 +633,7 @@ document.getElementById("dl").addEventListener("click", async () => {
     const filename = `SNAP-IV評量表_${nm || "未填姓名"}-${who}_${stamp}.pdf`;
     if (downloads) await downloads.save({ filename, data: pdf.output("blob") });
     else pdf.save(filename);
+    markPdfSaved();
     setStatus(missing.length ? `已下載（注意：第 ${missing.map(i => i + 1).join("、")} 題未填）` : "已下載 PDF");
   } catch (e) {
     const c = e && e.code;
@@ -641,6 +642,52 @@ document.getElementById("dl").addEventListener("click", async () => {
     btn.disabled = false;
   }
 });
+// ===== 提醒下載 PDF =====
+(() => {
+  const st = document.createElement("style");
+  st.textContent = `
+  @keyframes dlpulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,193,7,.9) } 50% { box-shadow:0 0 0 8px rgba(255,193,7,0) } }
+  #dl.remind { animation:dlpulse 1.4s infinite; }
+  #dlEnd { display:block; margin:18px auto 6px; padding:14px 26px; font-size:18px; font-weight:700; border:0; border-radius:12px; background:#1f6f5c; color:#fff; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.2); font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  #dlEndTip { text-align:center; font-size:14px; color:#555; margin:0 12px 30px; font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  .dlm-bg { position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:20px; font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  .dlm { background:#fff; border-radius:14px; max-width:360px; width:100%; padding:22px 20px 18px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  .dlm h2 { font-size:19px; margin:0 0 10px; color:#1f6f5c; }
+  .dlm p { font-size:15px; line-height:1.7; margin:0 0 16px; color:#222; }
+  .dlm button { font-size:16px; padding:10px 18px; border-radius:10px; border:0; margin:4px; cursor:pointer; }
+  .dlm .go { background:#1f6f5c; color:#fff; font-weight:700; }
+  .dlm .later { background:#e9ecef; color:#333; }`;
+  document.head.appendChild(st);
+  const dl = document.getElementById("dl");
+  const sheet = document.getElementById("sheet");
+  const end = document.createElement("div");
+  end.innerHTML = '<button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">⚠ 答案不會自動保存，關掉網頁就會消失，請務必下載 PDF。</p>';
+  sheet.after(end);
+  document.getElementById("dlEnd").addEventListener("click", () => dl.click());
+  let saved = false, prompted = false;
+  const any = () => ans.some(a => a !== null);
+  const full = () => ans.every(a => a !== null) && rel;
+  window.markPdfSaved = () => { saved = true; dl.classList.remove("remind"); };
+  function check() {
+    saved = false;
+    dl.classList.toggle("remind", any());
+    if (!full()) { prompted = false; return; }
+    if (prompted) return;
+    prompted = true;
+    const bg = document.createElement("div"); bg.className = "dlm-bg";
+    bg.innerHTML = '<div class="dlm"><h2>✔ 全部填完了！</h2><p>請按「下載 PDF」保存結果。<br>答案<b>不會自動保存</b>，關掉網頁就會消失。</p><button class="go">立即下載 PDF</button><button class="later">稍後</button></div>';
+    document.body.appendChild(bg);
+    bg.querySelector(".go").onclick = () => { bg.remove(); dl.click(); };
+    bg.querySelector(".later").onclick = () => bg.remove();
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("td.sc, .rel")) setTimeout(check, 0);
+    if (e.target.closest("#clear")) setTimeout(() => { saved = false; prompted = false; dl.classList.remove("remind"); }, 0);
+  });
+  window.addEventListener("beforeunload", e => {
+    if (any() && !saved) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
 </script>
 </body>
 </html>
