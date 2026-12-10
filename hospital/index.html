@@ -655,6 +655,45 @@ document.getElementById("dl").addEventListener("click", async () => {
     if (any() && !saved) { e.preventDefault(); e.returnValue = ""; }
   });
 })();
+// ===== 漏答提醒 =====
+(() => {
+  const C = { rowSel: "#sheet tbody tr[data-i]", evt: "click", ans: () => ans, rows: () => [...document.querySelectorAll("#sheet tbody tr[data-i]")].sort((a,b)=>a.dataset.i-b.dataset.i), idx: t => { const td = t.closest && t.closest("#sheet td.sc"); return td ? +td.closest("tr").dataset.i : null; }, skip: () => !rel };
+  const st = document.createElement("style");
+  st.textContent = `
+  ${C.rowSel}.miss2, ${C.rowSel}.miss2 > td { background:#ffe9e6 !important; }
+  ${C.rowSel}.miss2 { outline:2px solid #c0392b; outline-offset:-2px; }
+  #render ${C.rowSel}.miss2, #render ${C.rowSel}.miss2 > td { background:transparent !important; outline:0 !important; }
+  .mr-bg { position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:20px; font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  .mr { background:#fff; border-radius:14px; max-width:360px; width:100%; padding:22px 20px 18px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  .mr h2 { font-size:19px; margin:0 0 10px; color:#b03a2e; border:0; }
+  .mr p { font-size:15px; line-height:1.7; margin:0 0 16px; text-align:left; color:#222; }
+  .mr button { font-size:16px; padding:10px 18px; border-radius:10px; border:0; margin:4px; cursor:pointer; font-weight:600; }
+  .mr .go { background:#1f6f5c; color:#fff; } .mr .later { background:#e9ecef; color:#333; }`;
+  document.head.appendChild(st);
+  const rng = xs => { const o = []; for (let i = 0; i < xs.length; i++) { let j = i; while (j + 1 < xs.length && xs[j + 1] === xs[j] + 1) j++; o.push(j > i ? `${xs[i]}–${xs[j]}` : `${xs[i]}`); i = j; } return o.join("、"); };
+  const miss = () => C.ans().map((a, i) => a === null ? i : -1).filter(i => i >= 0);
+  const mark = () => { const m = new Set(miss()); C.rows().forEach((el, i) => { if (!m.has(i)) el.classList.remove("miss2"); }); };
+  // 作答時：前面跳過的題目標紅框
+  document.addEventListener(C.evt, e => {
+    const i = C.idx(e.target); if (i === null || i === undefined || isNaN(i)) { if (e.target.closest && e.target.closest("#clear")) setTimeout(() => C.rows().forEach(el => el.classList.remove("miss2")), 50); return; }
+    setTimeout(() => { const a = C.ans(), rows = C.rows(); for (let k = 0; k < i; k++) if (a[k] === null && rows[k]) rows[k].classList.add("miss2"); mark(); }, 0);
+  }, true);
+  // 下載前：列出未填題號
+  let force = false;
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#dl")) return;
+    if (force) { force = false; return; }
+    if (C.skip && C.skip()) return;
+    const m = miss(); if (!m.length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const rows = C.rows(); m.forEach(i => rows[i] && rows[i].classList.add("miss2"));
+    const bg = document.createElement("div"); bg.className = "mr-bg";
+    bg.innerHTML = `<div class="mr"><h2>⚠ 還有 ${m.length} 題沒有填</h2><p>未填：第 ${rng(m.map(i => i + 1))} 題<br><small>沒填的題目已用紅框標示。</small></p><button class="go">回去填寫</button><button class="later">仍要下載</button></div>`;
+    document.body.appendChild(bg);
+    bg.querySelector(".go").onclick = () => { bg.remove(); rows[m[0]].scrollIntoView({ behavior: "smooth", block: "center" }); };
+    bg.querySelector(".later").onclick = () => { bg.remove(); force = true; const oc = window.confirm; window.confirm = () => true; document.getElementById("dl").click(); setTimeout(() => { window.confirm = oc; }, 0); };
+  }, true);
+})();
 </script>
 </body>
 </html>
