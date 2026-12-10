@@ -405,7 +405,11 @@ function updateScore() {
   document.getElementById("result").innerHTML = h;
   form.querySelectorAll(".item.missing").forEach(el => { const k = el.id[0], i = +el.id.slice(1); if ((k === "a" ? A : S)[i - 1] !== null) el.classList.remove("missing"); });
 }
-form.addEventListener("change", () => { applyShow(); autoAge(); updateScore(); remindCheck(); });
+form.addEventListener("change", e => {
+  const m = e.target && e.target.name && e.target.name.match(/^([as])(\d+)$/);
+  if (m) { const arr = m[1] === "a" ? actAns() : snapAns(); for (let i = 1; i < +m[2]; i++) if (arr[i - 1] === null) document.getElementById(m[1] + i).classList.add("missing"); }
+  applyShow(); autoAge(); updateScore(); remindCheck();
+});
 
 // ================= 紙本 PDF =================
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -711,13 +715,29 @@ async function makePdf(blankCopy) {
   return pdf;
 }
 let saved = false, prompted = false;
-async function download(blankCopy) {
+const rng = xs => { const out = []; for (let i = 0; i < xs.length; i++) { let j = i; while (j + 1 < xs.length && xs[j + 1] === xs[j] + 1) j++; out.push(j > i ? `${xs[i]}–${xs[j]}` : `${xs[i]}`); i = j; } return out.join("、"); };
+function missList() {
+  const ma = [], ms = [];
+  actAns().forEach((v, i) => { if (v === null) ma.push(i + 1); });
+  snapAns().forEach((v, i) => { if (v === null) ms.push(i + 1); });
+  return { ma, ms };
+}
+async function download(blankCopy, force) {
   const btns = [document.getElementById("dl"), document.getElementById("dlBlank")];
   let miss = [];
   if (!blankCopy) {
-    const A = actAns(), S = snapAns();
-    A.forEach((v, i) => { if (v === null) { miss.push("活動量表第 " + (i + 1) + " 題"); document.getElementById("a" + (i + 1)).classList.add("missing"); } });
-    S.forEach((v, i) => { if (v === null) { miss.push("SNAP-IV 第 " + (i + 1) + " 題"); document.getElementById("s" + (i + 1)).classList.add("missing"); } });
+    const { ma, ms } = missList();
+    ma.forEach(i => document.getElementById("a" + i).classList.add("missing"));
+    ms.forEach(i => document.getElementById("s" + i).classList.add("missing"));
+    miss = ma.concat(ms);
+    if (miss.length && !force) {
+      const bg = document.createElement("div"); bg.className = "modal-bg";
+      bg.innerHTML = `<div class="modal"><h2>⚠ 還有 ${miss.length} 題沒有填</h2><p style="text-align:left">${ma.length ? `<b>兒童活動量表</b>：第 ${rng(ma)} 題<br>` : ""}${ms.length ? `<b>SNAP-IV</b>：第 ${rng(ms)} 題` : ""}<br><small>沒填的題目已用紅框標示。</small></p><div class="row"><button class="go">回去填寫</button><button class="later">仍要下載</button></div></div>`;
+      document.body.appendChild(bg);
+      bg.querySelector(".go").onclick = () => { bg.remove(); const el = document.getElementById(ma.length ? "a" + ma[0] : "s" + ms[0]); el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      bg.querySelector(".later").onclick = () => { bg.remove(); download(false, true); };
+      return;
+    }
   }
   btns.forEach(b => b.disabled = true);
   try {
@@ -738,6 +758,7 @@ async function download(blankCopy) {
 document.getElementById("dl").addEventListener("click", () => download(false));
 document.getElementById("dlBlank").addEventListener("click", () => download(true));
 document.getElementById("dlEnd").addEventListener("click", () => download(false));
+document.getElementById("dl").title = "";
 
 // ---- 提醒下載 ----
 function remindCheck() {
