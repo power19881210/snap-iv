@@ -8,6 +8,7 @@
 <title>兒童活動量表＋SNAP-IV（老師版）線上填寫</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
+html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #eceae6; color: #222; font: 1rem/1.6 system-ui, -apple-system, "Noto Sans TC", sans-serif; }
 .toolbar { position: sticky; top: 0; z-index: 10; display: flex; gap: .5rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .6rem .75rem; background: #2b2b2b; color: #fff; font-size: .9rem; }
@@ -67,7 +68,7 @@ textarea { min-height: 90px; resize: vertical; }
 .opts label:has(:checked) { border-color: #1f6f5c; background: #f2f8f6; color: #111; }
 .opts label:has(:checked) .c { border-color: #111; font-weight: 700; }
 @media (max-width: 640px) {
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { font-size: 16.5px; }
   body { font-size: 17.5px; }
   main { padding: 1rem .8rem; margin-top: .5rem; }
   .item { grid-template-columns: 1fr; padding: .55rem .45rem; }
