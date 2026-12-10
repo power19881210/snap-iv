@@ -4,56 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>兒童與青少年評量表</title>
+<meta name="googlebot" content="noindex, nofollow">
+<title>兒童與青少年評量表｜線上填寫</title>
 <style>
-  :root { color-scheme: light; font: 1rem/1.65 system-ui, sans-serif; color: #182a27; background: #f4f6f2; }
+  :root {
+    --ink: #1c2b28; --muted: #5a6b66; --line: #dfe5df; --bg: #f6f4ef; --card: #fff;
+    --adhd: #2f6f8f; --adhd-bg: #e6f1f6; --asd: #7a5a9e; --asd-bg: #f1ebf8;
+    color-scheme: light; font: 1rem/1.65 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--ink); background: var(--bg);
+  }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  main { width: min(100% - 2rem, 64rem); margin: clamp(2rem, 8vw, 5rem) auto; }
-  h1 { font-size: clamp(1.9rem, 5vw, 3.1rem); line-height: 1.2; margin: 0 0 .65rem; }
-  main > p { color: #415750; margin: 0 0 2rem; }
-  ul { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .hero { background: linear-gradient(135deg, #2c5f55 0%, #3f7f6f 55%, #6a9f86 100%); color: #fff; padding: clamp(2.2rem, 7vw, 4rem) 1rem clamp(2.2rem, 6vw, 3.4rem); position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -6rem; top: -6rem; width: 20rem; height: 20rem; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hero::before { content: ""; position: absolute; left: -4rem; bottom: -7rem; width: 16rem; height: 16rem; border-radius: 50%; background: rgba(255,255,255,.05); }
+  .wrap { width: min(100%, 64rem); margin: 0 auto; position: relative; z-index: 1; }
+  .eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; letter-spacing: .08em; background: rgba(255,255,255,.16); padding: .25rem .75rem; border-radius: 999px; margin-bottom: .9rem; }
+  h1 { font-size: clamp(1.8rem, 5.5vw, 2.9rem); line-height: 1.2; margin: 0 0 .7rem; letter-spacing: .02em; }
+  .hero p { margin: 0; max-width: 40rem; color: rgba(255,255,255,.9); font-size: clamp(.95rem, 2.4vw, 1.05rem); }
+  .steps { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: 1.2rem; font-size: .88rem; color: rgba(255,255,255,.92); }
+  .steps span { display: inline-flex; align-items: center; gap: .4rem; }
+  .steps b { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #fff; color: #2c5f55; font-size: .8rem; }
+  main { width: min(100% - 2rem, 64rem); margin: 1.8rem auto 3rem; }
+  section { margin-bottom: 2rem; }
+  .sec-h { display: flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; }
+  .sec-h .dot { width: .7rem; height: .7rem; border-radius: 50%; }
+  .sec-h h2 { font-size: 1.15rem; margin: 0; }
+  .sec-h small { color: var(--muted); font-size: .85rem; }
+  .adhd .dot { background: var(--adhd); } .asd .dot { background: var(--asd); }
+  ul { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
   li { display: flex; }
-  a { display: flex; width: 100%; flex-direction: column; padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid #cad7cd; border-radius: .85rem; background: #fff; color: inherit; text-decoration: none; }
-  a:is(:hover, :focus-visible) { border-color: #27614d; background: #f8fcf8; }
-  a:focus-visible { outline: 3px solid #27614d; outline-offset: 3px; }
-  h2 { font-size: 1.2rem; line-height: 1.4; margin: 0 0 .45rem; }
-  a p { color: #415750; margin: 0 0 .9rem; }
-  a span { color: #1d614a; font-weight: 650; margin-top: auto; }
-  @media (max-width: 600px) { ul { grid-template-columns: 1fr; } }
+  a.card { display: flex; width: 100%; flex-direction: column; gap: .55rem; padding: 1.25rem 1.3rem 1.1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(20,40,35,.05), 0 6px 18px rgba(20,40,35,.05); border-top: 4px solid var(--accent); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .adhd a.card { --accent: var(--adhd); --soft: var(--adhd-bg); }
+  .asd a.card { --accent: var(--asd); --soft: var(--asd-bg); }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(20,40,35,.06), 0 14px 30px rgba(20,40,35,.1); }
+  a.card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .top { display: flex; align-items: center; gap: .75rem; }
+  .icon { flex: 0 0 auto; width: 2.6rem; height: 2.6rem; border-radius: .75rem; display: grid; place-items: center; background: var(--soft); color: var(--accent); }
+  .icon svg { width: 1.45rem; height: 1.45rem; }
+  h3 { font-size: 1.08rem; line-height: 1.35; margin: 0; }
+  h3 small { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+  .desc { color: var(--muted); margin: 0; font-size: .93rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .1rem 0 0; padding: 0; }
+  .tags span { font-size: .78rem; padding: .12rem .55rem; border-radius: 999px; background: var(--soft); color: var(--accent); font-weight: 600; }
+  .tags span.new { background: #fff3d6; color: #8a5a00; }
+  .go { margin-top: auto; padding-top: .5rem; color: var(--accent); font-weight: 700; font-size: .92rem; display: flex; align-items: center; gap: .3rem; }
+  a.card:hover .go svg { transform: translateX(3px); }
+  .go svg { width: 1rem; height: 1rem; transition: transform .15s ease; }
+  .notes { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem 1.4rem; }
+  .note { display: flex; gap: .7rem; font-size: .9rem; color: var(--muted); }
+  .note svg { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; color: #3f7f6f; margin-top: .15rem; }
+  .note b { color: var(--ink); display: block; margin-bottom: .1rem; }
+  footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 1rem 2.5rem; }
+  @media (prefers-reduced-motion: reduce) { a.card, .go svg { transition: none; } a.card:hover { transform: none; } }
 </style>
 </head>
 <body>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">輔導室・線上量表</span>
+    <h1>兒童與青少年評量表</h1>
+    <p>家長、導師與特教老師都能用手機或電腦直接填寫，系統自動計分，並可下載與紙本相同版面的 PDF。</p>
+    <div class="steps"><span><b>1</b>選擇量表</span><span><b>2</b>線上填寫</span><span><b>3</b>自動計分、下載 PDF</span></div>
+  </div>
+</header>
+
 <main>
-  <h1>兒童與青少年評量表</h1>
-  <p>選擇量表後，即可線上填寫、計分及儲存 PDF。</p>
-  <ul>
-    <li><a href="../">
-      <h2>SNAP-IV 注意力缺陷過動症評量表</h2>
-      <p>評量注意力不足、過動／衝動及對立反抗行為。</p>
-      <span aria-hidden="true">開啟量表 →</span>
-    </a></li>
-    <li><a href="../hospital/">
-      <h2>SNAP-IV 醫院專用匿名版</h2>
-      <p>不填姓名或病歷號，答案不上傳、不保存；作答完成後可下載 2 頁 A4 PDF。</p>
-      <span aria-hidden="true">開啟量表 →</span>
-    </a></li>
-    <li><a href="../fha-as/">
-      <h2>國小版行為檢核表</h2>
-      <p>高功能自閉症／亞斯伯格症行為檢核表試用版，55 題；可下載與紙本相同版面的填答版或空白版 PDF。</p>
-      <span aria-hidden="true">開啟量表 →</span>
-    </a></li>
-    <li><a href="https://power19881210.github.io/aq-child/">
-      <h2>兒童版自閉症光譜量表 AQ-Child</h2>
-      <p>4–11 歲，由家長填寫。</p>
-      <span aria-hidden="true">開啟量表 →</span>
-    </a></li>
-    <li><a href="https://power19881210.github.io/aq-child/adolescent/">
-      <h2>青少年版自閉症光譜量表 AQ-Adolescent</h2>
-      <p>12–15 歲，由家長填寫。</p>
-      <span aria-hidden="true">開啟量表 →</span>
-    </a></li>
-  </ul>
+  <section class="adhd">
+    <div class="sec-h"><span class="dot"></span><h2>注意力與過動</h2><small>ADHD 相關篩檢</small></div>
+    <ul>
+      <li><a class="card" href="../">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+          <h3>SNAP-IV 評量表<small>注意力缺陷過動症</small></h3></div>
+        <p class="desc">評量注意力不足、過動／衝動及對立反抗行為，含台灣常模與多種計分方式。</p>
+        <div class="tags"><span>26 題</span><span>家長／老師填寫</span><span>國小～國中</span></div>
+        <span class="go">開啟量表<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="card" href="../hospital/">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M12 9v6M9 12h6"/></svg></span>
+          <h3>SNAP-IV 醫院專用匿名版<small>不填姓名、不留資料</small></h3></div>
+        <p class="desc">不填姓名或病歷號，答案不上傳、不保存；作答完成後可下載 2 頁 A4 PDF。</p>
+        <div class="tags"><span>26 題</span><span>匿名</span><span>醫院門診</span></div>
+        <span class="go">開啟量表<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+    </ul>
+  </section>
+
+  <section class="asd">
+    <div class="sec-h"><span class="dot"></span><h2>自閉症類群特質</h2><small>社會溝通與行為特質篩檢</small></div>
+    <ul>
+      <li><a class="card" href="../fha-as/">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6v2H9zM8.5 10l1.5 1.5 3-3M8.5 16h7"/></svg></span>
+          <h3>國小版行為檢核表<small>高功能自閉症／亞斯伯格症（試用版）</small></h3></div>
+        <p class="desc">社會、溝通、行為三領域計分；可下載與紙本相同版面的填答版或空白版 PDF。</p>
+        <div class="tags"><span>55 題</span><span>家長／導師／特教老師</span><span>國小</span><span class="new">紙本版面</span></div>
+        <span class="go">開啟量表<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="card" href="https://power19881210.github.io/aq-child/">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M6 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/></svg></span>
+          <h3>AQ-Child 兒童版<small>兒童行為與性格光譜量表</small></h3></div>
+        <p class="desc">劍橋大學自閉症研究中心編製，總分 0–150，切截點 76 分。</p>
+        <div class="tags"><span>50 題</span><span>家長填寫</span><span>4–11 歲</span></div>
+        <span class="go">開啟量表<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="card" href="https://power19881210.github.io/aq-child/adolescent/">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="2.8"/><circle cx="16.5" cy="9" r="2.3"/><path d="M3.5 20c.5-3.3 2.7-5 5.5-5s5 1.7 5.5 5M15 14.6c2.6-.3 4.8 1.2 5.3 4.4"/></svg></span>
+          <h3>AQ-Adolescent 青少年版<small>自閉症光譜量表（青少年版）</small></h3></div>
+        <p class="desc">劍橋大學自閉症研究中心編製，總分 0–50，切截點 30 分。</p>
+        <div class="tags"><span>50 題</span><span>家長填寫</span><span>12–15 歲</span></div>
+        <span class="go">開啟量表<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+    </ul>
+  </section>
+
+  <div class="notes">
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><div><b>僅供篩檢參考</b>量表結果不等於診斷，結果偏高建議轉介兒童心智科／身心科醫師評估。</div></div>
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>資料不上傳</b>填答只在您的裝置上計分，網站不保存任何資料；下載的 PDF 請妥善保管。</div></div>
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg><div><b>請用外部瀏覽器開啟</b>LINE 內建瀏覽器可能無法下載 PDF，請改用 Chrome 或 Safari。</div></div>
+  </div>
 </main>
+<footer>線上版製作：張育宏｜各量表著作權屬原編製者，僅供教育與非商業用途</footer>
 </body>
 </html>
