@@ -151,6 +151,18 @@ textarea { min-height: 90px; resize: vertical; }
 .pg .sr .sc span { width: 21px; height: 21px; line-height: 19px; }
 .pg .stot { text-align: right; padding: 5px 96px 6px 0; font-size: 14px; }
 .pg .send { margin-top: 10px; }
+/* 計分頁 */
+.pg h2.sp { text-align: center; font-size: 22px; margin: 0 0 4px; }
+.pg .spsub { text-align: center; font-size: 13.5px; color: #333; margin-bottom: 8px; line-height: 1.6; }
+.pg h3.sp { font-size: 15.5px; margin: 12px 0 5px; }
+.pg table.st { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pg table.st th, .pg table.st td { border: 1px solid #333; padding: 3px 7px; text-align: center; }
+.pg table.st th { background: #e6e6e6; }
+.pg table.st td.l { text-align: left; }
+.pg .hit { color: #111; display: inline-block; border: 1.8px solid #111; padding: 1px 6px; font-weight: 700; line-height: 1.3; }
+.pg .spfoot { font-size: 12.5px; line-height: 1.5; margin-top: 10px; color: #222; }
+.pg .spfoot div { padding-left: 1em; text-indent: -1em; margin-bottom: 2px; }
+.pg .spfoot .note { border: 1px solid #999; padding: 6px 9px; margin-top: 8px; text-indent: 0; }
 </style>
 </head>
 <body>
@@ -368,13 +380,16 @@ function updateScore() {
   h += `<div style="font-weight:700;margin:.8rem 0 .2rem">SNAP-IV</div><table><tr><th class="k">分區</th><th>加總</th><th>平均<br><small>切截點</small></th><th>2、3 分題數<br><small>標準</small></th></tr>` +
     SUBS.map((s, k) => { const r = snapSub(S, s); const m = r.done ? r.mean.toFixed(2) : "—";
       return `<tr><td class="k">${s[0]}<br><small>第 ${s[1] + 1}–${s[2]} 題</small></td><td><b>${r.sum}</b></td><td><span class="${r.done && r.mean >= CUT[k] ? "hit" : ""}">${m}</span><br><small>≥ ${CUT[k]}</small></td><td><b class="${r.hi >= s[3] ? "hit" : ""}">${r.hi} 題</b><br><small>≥ ${s[3]} 題</small></td></tr>`; }).join("") + `</table>`;
+  { const r = snapCalc(S, val("sex"), val("grade"));
+    h += `<table><tr><th class="k">注意力＋過動總分<br><small>第 1–18 題</small></th><td><b class="${r.tot > 17 ? "hit" : ""}">${r.tot}</b> / 54</td><td class="${r.tot > 17 && r.totDone ? "hit" : ""}">${r.totLv}</td></tr></table>`;
+    h += `<table><tr><th class="k">台灣常模</th><th>總分</th><th>P95</th><th>結果</th></tr>` + r.T.map(([nm, rg, s, n]) => { const L = twLevel(s, n); return `<tr><td class="k">${nm}</td><td>${s.sum}</td><td>${n ? "≥ " + n[2] : "—"}</td><td class="${L.hit ? "hit" : ""}" style="${L.na ? "color:#999" : ""}">${L.txt}</td></tr>`; }).join("") + `</table>`;
+    if (!r.okNorm) h += `<p class="hint" style="margin-top:-.3rem">台灣常模需要在基本資料填「年級」（數字 1–8）和「性別」。</p>`; }
   if (ns < 26) h += `<p class="hint" style="margin-top:-.3rem">SNAP-IV 尚未作答完畢（${ns}／26），平均分要整區填完才計算。</p>`;
   h += `<p class="hint">兒童活動量表：圈 1～5 分別計 0～4 分（×0～×4），加總為合計得分；分數越高表示活動量越高，原問卷未附切截分數。<br>SNAP-IV：紅字表示達到該欄標準。平均分切截點為 Swanson 的 5% 標準（${P ? "父母" : "老師"}版）；題數標準為「3 區分別至少 6、6、4 題勾選『還算不少』以上，才是醫師認為需要進一步篩檢的標準」。本結果僅供篩檢參考，不等於診斷，請由醫師綜合評估。</p>`;
   document.getElementById("result").innerHTML = h;
   form.querySelectorAll(".item.missing").forEach(el => { const k = el.id[0], i = +el.id.slice(1); if ((k === "a" ? A : S)[i - 1] !== null) el.classList.remove("missing"); });
 }
 form.addEventListener("change", () => { applyShow(); autoAge(); updateScore(); remindCheck(); });
-applyShow(); updateScore();
 
 // ================= 紙本 PDF =================
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -483,9 +498,87 @@ function collect(blankCopy) {
   }
   return D;
 }
+const TW = {
+  parent: {
+    ia: [[[12.6,17.3,17],[10.3,14.1,13]],[[12.5,17.1,16],[11.1,15.5,16]],[[12.9,17.9,19],[10.8,15.1,14]],[[13.2,18.3,18],[10.8,15.4,16]],
+         [[12.9,18.0,18],[10.8,15.3,14]],[[12.3,17.1,16],[10.4,14.8,15]],[[13.1,18.4,18],[10.0,14.4,15]],[[12.7,17.7,18],[10.2,14.5,13]]],
+    hi: [[[12.2,17.5,18],[8.6,12.4,11]],[[11.9,17.7,15],[8.5,12.5,12]],[[10.5,15.2,15],[8.0,12.0,10]],[[10.8,15.6,17],[6.9,10.3,11]],
+         [[10.9,16.2,16],[7.0,10.6,9]],[[8.9,13.2,14],[7.5,11.5,12]],[[9.2,13.8,15],[6.0,9.3,9]],[[9.2,13.9,14],[6.0,9.2,10]]],
+    odd:[[[10.3,14.7,15],[9.1,12.8,13]],[[11.1,16.0,15],[9.4,13.4,14]],[[10.3,14.8,14],[8.6,12.2,11]],[[11.1,15.7,17],[9.0,13.0,12]],
+         [[11.1,16.1,16],[9.4,13.5,12]],[[9.9,14.3,14],[9.7,14.3,15]],[[9.8,14.2,14],[9.0,13.0,13]],[[10.0,14.5,14],[9.7,14.3,14]]]
+  },
+  teacher: {
+    ia: [[[16.1,23.4,22],[10.4,16.1,19]],[[12.0,17.5,18],[8.3,12.9,14]],[[15.6,22.1,23],[9.9,14.8,15]],[[14.7,21.6,22],[9.3,14.6,16]],
+         [[14.9,21.8,21],[9.4,14.6,17]],[[14.8,21.9,22],[9.4,14.7,15]],[[15.4,22.5,23],[null,null,14]],[[15.4,22.3,24],[9.3,13.9,13]]],
+    hi: [[[14.3,21.7,23],[6.5,10.8,13]],[[10.3,15.7,16],[4.3,7.1,9]],[[13.1,19.5,21],[4.5,7.3,7]],[[11.4,17.7,19],[4.3,7.3,7]],
+         [[11.4,17.6,19],[3.2,5.3,5]],[[9.1,14.0,15],[5.1,8.6,10]],[[11.3,17.8,21],[null,null,6]],[[9.9,15.8,18],[4.1,6.8,7]]],
+    odd:[[[9.7,15.1,16],[5.4,9.1,10]],[[7.8,12.1,12],[3.4,5.7,6]],[[10.2,15.7,16],[3.8,6.4,7]],[[10.1,16.0,20],[4.4,7.5,7]],
+         [[9.9,15.6,17],[3.9,6.7,7]],[[9.2,14.4,15],[4.8,8.0,8]],[[9.3,15.0,17],[5.8,9.7,11]],[[8.3,13.4,16],[6.1,10.1,10]]]
+  }
+};
+
+const RK = P ? "parent" : "teacher";
+function snapCalc(S, sexV, gradeV) {
+  const g = parseInt(gradeV, 10), sx = sexV === "男" ? 0 : sexV === "女" ? 1 : null;
+  const okNorm = g >= 1 && g <= 8 && sx !== null;
+  const sub = (a, b) => { const xs = S.slice(a, b), f = xs.filter(v => v !== null), sum = f.reduce((x, v) => x + v, 0);
+    return { n: b - a, filled: f.length, sum, done: f.length === b - a, mean: f.length === b - a ? sum / (b - a) : null, n2: f.filter(v => v >= 2).length }; };
+  const ia = sub(0, 9), hi = sub(9, 18), odd = sub(18, 26), all = sub(0, 18);
+  const norm = k => okNorm ? TW[RK][k][g - 1][sx] : null;
+  const tot = all.sum, totDone = all.done;
+  const totLv = !totDone ? "未填完" : tot >= 40 ? "重度" : tot >= 28 ? "中度" : tot >= 18 ? "輕度" : "無臨床意義";
+  return { g, sx, okNorm, tot, totDone, totLv,
+    T: [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["反抗對立", "19–26", odd, norm("odd")]],
+    B: [["注意力不足", "1–9", ia, 6], ["過動／衝動", "10–18", hi, 6], ["反抗對立", "19–26", odd, 4]],
+    C: [["注意力不足", "1–9", ia, CUTC[0]], ["過動／衝動", "10–18", hi, CUTC[1]], ["ADHD 綜合", "1–18", all, CUTC[2]], ["反抗對立", "19–26", odd, CUTC[3]]] };
+}
+const CUTC = P ? [1.78, 1.44, 1.67, 1.88] : [2.56, 1.78, 2.00, 1.38];
+function twLevel(s, nm) {
+  if (!nm) return { txt: "請填年級與性別", hit: false, na: true };
+  if (!s.done) return { txt: `未填完（${s.filled}/${s.n}）`, hit: false, na: true };
+  const [t60, t70, p95] = nm, hit = s.sum >= p95;
+  const t = t70 !== null && s.sum > t70 ? "，T>70" : t60 !== null && s.sum > t60 ? "，T>60" : "";
+  return { txt: (hit ? "達 P95" : "未達 P95") + t, hit };
+}
+const tcell = v => v === null ? "—" : v;
+function pageScore(D, A, S) {
+  const as = actScore(A), r = snapCalc(S, D.sex, D.grade);
+  const H = (on, v) => on ? `<span class="hit">${v}</span>` : `<b>${v}</b>`;
+  const date = (D.fy || D.fm || D.fd) ? `${D.fy} 年 ${D.fm} 月 ${D.fd} 日` : "—";
+  const filler = P ? (D.filler === "其他" ? (D.fillerx || "其他") : D.filler) : [D.filler, D.trole === "其他" ? D.trolex : D.trole].filter(Boolean).join("・");
+  return `<div class="pg" style="padding-top:40px"><div class="mark">${MARK}</div>
+  <h2 class="sp">計分結果</h2>
+  <div class="spsub">${P ? "小孩" : "學生"}：${esc(D.name) || "—"}　性別：${esc(D.sex) || "—"}　年級：${D.grade ? esc(D.grade) + " 年級" : "—"}　填寫者：${esc(filler) || "—"}　填寫日期：${esc(date)}</div>
+  <h3 class="sp">一、${P ? "父母用兒童活動量表（WWPAS）" : "教師用兒童活動量表（CTRS）"}</h3>
+  <table class="st"><tr><th></th>${FREQ.map((f, k) => `<th>${f}（×${k}）</th>`).join("")}<th>合計得分</th></tr>
+  <tr><td class="l">題數</td>${as.cnt.map(c => `<td>${c}</td>`).join("")}<td><b>${as.tot}</b> / ${NMAX}${as.done ? "" : `<br>（未填完 ${A.filter(v => v !== null).length}/${NA}）`}</td></tr></table>
+  <h3 class="sp">二、SNAP-IV（${P ? "父母版" : "老師版"}）注意力＋過動總分（第 1–18 題，0–54）</h3>
+  <table class="st"><tr><th>總分</th><th>嚴重度分級</th><th>分級標準</th></tr>
+  <tr><td>${H(r.tot > 17, r.tot)}</td><td>${r.tot > 17 && r.totDone ? H(true, r.totLv) : r.totLv}</td><td class="l">17 分以下無臨床意義；18–27 輕度；28–39 中度；40 分以上重度</td></tr></table>
+  <h3 class="sp">方法 A｜台灣常模（分量表總分）</h3>
+  <table class="st"><tr><th>分量表</th><th>總分</th><th>P95</th><th>T60 / T70</th><th>結果</th></tr>
+  ${r.T.map(([nm, rg, s, n]) => { const L = twLevel(s, n); return `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${H(L.hit, s.sum)}</td><td>${n ? "≥ " + n[2] : "—"}</td><td>${n ? tcell(n[0]) + " / " + tcell(n[1]) : "—"}</td><td>${L.hit ? H(true, L.txt) : L.txt}</td></tr>`; }).join("")}</table>
+  <h3 class="sp">方法 B｜勾選「還算不少」或「非常的多」的題數</h3>
+  <table class="st"><tr><th>分區</th><th>題數</th><th>標準</th><th>結果</th></tr>
+  ${r.B.map(([nm, rg, s, c]) => `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${H(s.n2 >= c, s.n2)}</td><td>≥ ${c}</td><td>${s.n2 >= c ? H(true, "達標準") : s.n2 + s.n - s.filled >= c ? "未填完" : "未達"}</td></tr>`).join("")}</table>
+  <h3 class="sp">方法 C｜Swanson 平均分切截點（參考）</h3>
+  <table class="st"><tr><th>分量表</th><th>總分</th><th>平均分</th><th>切截點</th><th>結果</th></tr>
+  ${r.C.map(([nm, rg, s, c]) => { const hit = s.done && s.mean >= c; return `<tr><td class="l">${nm}（第 ${rg} 題）</td><td>${s.sum}</td><td>${H(hit, s.done ? s.mean.toFixed(2) : "—")}</td><td>${c.toFixed(2)}</td><td>${!s.done ? "未填完" : hit ? H(true, "≥ 切截點") : "未達"}</td></tr>`; }).join("")}</table>
+  <div class="spfoot">
+    <div>● 兒童活動量表：圈 1～5 分別計 0～4 分，加總為合計得分（最高 ${NMAX} 分）；分數越高表示活動量越高，原問卷未附切截分數。</div>
+    <div>● 注意力＋過動總分：第 1–18 題加總，嚴重度分級參考加拿大 ADHD 資源聯盟（CADDRA）SNAP-IV 計分指引。</div>
+    <div>● 方法 A：對照劉昱志、劉士愷、商志雍、林健禾、杜長齡、高淑芬（2006）台灣常模（台灣精神醫學 20(4):290–304），依年級、性別、${P ? "父母" : "老師"}版；總分 ≥ P95 為建議切截點，T>60／T>70 分別為高於平均 1／2 個標準差。需填寫年級（1–8）與性別才能對照。</div>
+    <div>● 方法 B：各分區勾選 2 或 3 分的題數，分別至少 6、6、4 題。方法 C：Swanson 暫定 5% 切截點（平均分）。</div>
+    <div>● 本量表為篩檢工具，結果達標準代表建議由兒童心智科／身心科醫師進一步評估，不等於診斷。</div>
+    <div class="note"><b>備註：</b>評估工具僅供參考。有時各方法雖然未達顯著，但注意力＋過動總分（第 1–18 題）如果超過 17 分（達輕度以上），參酌導師、家長的質性描述，仍可提供身心科醫師作為臨床診斷的參考。評估結果是為了解決孩子本身的學習困擾、減少生活上的阻礙，讓孩子可以過得更好。</div>
+  </div>
+  ${footer(4)}</div>`;
+}
 function buildPages(blankCopy) {
   const D = collect(blankCopy);
-  return [P ? pageInfoParent(D) : pageInfoTeacher(D), pageAct(D, blankCopy ? null : actAns()), pageSnap(D, blankCopy ? null : snapAns())];
+  const pages = [P ? pageInfoParent(D) : pageInfoTeacher(D), pageAct(D, blankCopy ? null : actAns()), pageSnap(D, blankCopy ? null : snapAns())];
+  if (!blankCopy) pages.push(pageScore(D, actAns(), snapAns()));
+  return pages;
 }
 
 // ---- 文字版 PDF：載入內建中文字型（Noto Serif TC 子集，SIL OFL）----
@@ -654,6 +747,7 @@ document.getElementById("clear").addEventListener("click", () => {
   saved = false; prompted = false; document.getElementById("dl").classList.remove("remind");
   applyShow(); updateScore(); setStatus(""); window.scrollTo(0, 0);
 });
+applyShow(); updateScore();
 </script>
 </body>
 </html>
