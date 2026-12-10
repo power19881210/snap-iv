@@ -478,11 +478,12 @@ function pageAct(D, A) {
     return `<div class="ar${k % 2 ? "" : " z"}"><div class="tx"><span class="no">${i}.</span><span class="t">${t}</span><span class="ld"></span></div>${[0, 1, 2, 3, 4].map(p => `<div class="sc"><span class="${v === p ? "on" : ""}">${p + 1}</span></div>`).join("")}</div>` +
       (n ? `<div class="an${k % 2 ? "" : " z"}"><div class="tx">${n}</div>${"<div></div>".repeat(5)}</div>` : "");
   }).join("")).join("");
-  const tot = as && as.done ? as.tot : "";
+  const anyA = A && A.some(v => v !== null);
+  const tot = anyA ? as.tot : "";
   return `<div class="pg" style="padding-top:38px"><div class="mark">${MARK}</div>
   <div class="ah"><div></div>${FREQ.map(f => `<div>${f}</div>`).join("")}</div>
   ${body}<div class="aend"></div>
-  <div class="atot"><div class="tx">合計得分：${blank(tot, 70)}</div>${[0, 1, 2, 3, 4].map(k => `<div class="cc">(<b>${as && as.done ? as.cnt[k] : "　"}</b>)<br>×${k}</div>`).join("")}</div>
+  <div class="atot"><div class="tx">合計得分：${blank(tot, 70)}</div>${[0, 1, 2, 3, 4].map(k => `<div class="cc">(<b>${anyA ? as.cnt[k] : "　"}</b>)<br>×${k}</div>`).join("")}</div>
   <div class="fn">${ACT_FN}</div><div class="turn">（請翻下一頁繼續作答）</div>
   ${footer(2)}</div>`;
 }
@@ -491,7 +492,7 @@ function pageSnap(D, S) {
     const rows = SNAP.slice(s[1], s[2]).map((t, k) => { const i = s[1] + k, v = S ? S[i] : null;
       return `<div class="sr${k % 2 ? "" : " z"}"><div class="no">${i + 1}</div><div>${t}</div>${[0, 1, 2, 3].map(p => `<div class="sc"><span class="${v === p ? "on" : ""}">${p}</span></div>`).join("")}</div>`; }).join("");
     const r = S ? snapSub(S, s) : null;
-    return rows + `<div class="stot">加總：${blank(r && r.done ? r.sum : "", 80)} 分</div>`;
+    return rows + `<div class="stot">加總：${blank(r && S.slice(s[1], s[2]).some(v => v !== null) ? r.sum : "", 80)} 分</div>`;
   }).join("");
   return `<div class="pg"><div class="mark">${MARK}</div>
   <div class="stitle">SNAP-IV Questionnaire (${P ? "父母版" : "老師版"})</div>
