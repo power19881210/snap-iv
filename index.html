@@ -660,7 +660,7 @@ document.getElementById("dl").addEventListener("click", async () => {
   const sheet = document.getElementById("sheet");
   const end = document.createElement("div");
   end.innerHTML = '<button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">⚠ 答案不會自動保存，關掉網頁就會消失，請務必下載 PDF。</p>';
-  sheet.after(end);
+  document.getElementById("result").after(end);
   document.getElementById("dlEnd").addEventListener("click", () => dl.click());
   let saved = false, prompted = false;
   const any = () => ans.some(a => a !== null);
