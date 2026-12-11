@@ -694,6 +694,29 @@ document.getElementById("dl").addEventListener("click", async () => {
     bg.querySelector(".later").onclick = () => { bg.remove(); force = true; const oc = window.confirm; window.confirm = () => true; document.getElementById("dl").click(); setTimeout(() => { window.confirm = oc; }, 0); };
   }, true);
 })();
+// ===== 下載前提醒：年級、性別（台灣常模需要） =====
+(() => {
+  const C = { skip: () => !rel,
+    lack: () => [grade ? null : "年級", sex === null ? "性別" : null].filter(Boolean),
+    target: lack => lack.includes("性別") ? document.querySelector('.seg[data-g="s"]') : document.getElementById("gradeSel"),
+    mark: lack => { if (lack.includes("性別")) document.querySelector('.seg[data-g="s"]').classList.add("gs-need"); if (lack.includes("年級")) document.getElementById("gradeSel").classList.add("gs-need"); } };
+  const st = document.createElement("style");
+  st.textContent = `.gs-need { outline:3px solid #c0392b !important; outline-offset:3px; border-radius:6px; background:#fff3f1 !important; }`;
+  document.head.appendChild(st);
+  let force = false;
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#dl")) return;
+    if (force) { force = false; return; }
+    if (C.skip && C.skip()) return;
+    const lack = C.lack(); if (!lack.length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const bg = document.createElement("div"); bg.className = "mr-bg";
+    bg.innerHTML = `<div class="mr"><h2>⚠ 還沒選「${lack.join("」和「")}」</h2><p>台灣常模要依孩子的<b>年級與性別</b>對照，沒選的話計分頁無法判讀常模。</p><button class="go">回去選擇</button><button class="later">仍要下載</button></div>`;
+    document.body.appendChild(bg);
+    bg.querySelector(".go").onclick = () => { bg.remove(); const t = C.target(lack); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); C.mark(lack); } };
+    bg.querySelector(".later").onclick = () => { bg.remove(); force = true; const oc = window.confirm; window.confirm = () => true; document.getElementById("dl").click(); setTimeout(() => { window.confirm = oc; }, 0); };
+  }, true);
+})();
 </script>
 </body>
 </html>
