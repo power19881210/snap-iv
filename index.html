@@ -660,7 +660,9 @@ document.getElementById("dl").addEventListener("click", async () => {
   const sheet = document.getElementById("sheet");
   const end = document.createElement("div");
   end.innerHTML = '<button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">⚠ 答案不會自動保存，關掉網頁就會消失，請務必下載 PDF。</p>';
-  document.getElementById("result").after(end);
+  const placeEnd = () => { const h3 = document.querySelector("#result h3"); if (h3) h3.before(end); else document.getElementById("result").after(end); };
+  const _rr = renderResult; renderResult = function () { const r = _rr.apply(this, arguments); placeEnd(); return r; };
+  placeEnd();
   document.getElementById("dlEnd").addEventListener("click", () => dl.click());
   let saved = false, prompted = false;
   const any = () => ans.some(a => a !== null);
