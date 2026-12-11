@@ -549,9 +549,9 @@ function snapCalc(S, sexV, gradeV) {
   const tot = all.sum, totDone = all.done;
   const totLv = !totDone ? "未填完" : tot >= 40 ? "重度" : tot >= 28 ? "中度" : tot >= 18 ? "輕度" : "無臨床意義";
   return { g, sx, okNorm, tot, totDone, totLv,
-    T: [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["反抗對立", "19–26", odd, norm("odd")]],
-    B: [["注意力不足", "1–9", ia, 6], ["過動／衝動", "10–18", hi, 6], ["反抗對立", "19–26", odd, 4]],
-    C: [["注意力不足", "1–9", ia, CUTC[0]], ["過動／衝動", "10–18", hi, CUTC[1]], ["ADHD 綜合", "1–18", all, CUTC[2]], ["反抗對立", "19–26", odd, CUTC[3]]] };
+    T: [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["對立反抗", "19–26", odd, norm("odd")]],
+    B: [["注意力不足", "1–9", ia, 6], ["過動／衝動", "10–18", hi, 6], ["對立反抗", "19–26", odd, 4]],
+    C: [["注意力不足", "1–9", ia, CUTC[0]], ["過動／衝動", "10–18", hi, CUTC[1]], ["ADHD 綜合", "1–18", all, CUTC[2]], ["對立反抗", "19–26", odd, CUTC[3]]] };
 }
 const CUTC = P ? [1.78, 1.44, 1.67, 1.88] : [2.56, 1.78, 2.00, 1.38];
 function twLevel(s, nm) {

@@ -188,7 +188,7 @@
       <tbody id="tb2"></tbody>
     </table>
 
-    <div class="notes"><div>以上題目分 3 大區，第 1~9 題為注意力不足部分、第 10~18 題為過動、衝動部分、第 19~26 為反抗對立行為。</div><div>這 3 區分別至少要有 6、6、4 題以上勾選「還算不少」，才是醫師認為需要進行其他進一步篩檢的標準。</div></div>
+    <div class="notes"><div>以上題目分 3 大區，第 1~9 題為注意力不足部分、第 10~18 題為過動、衝動部分、第 19~26 為對立反抗行為。</div><div>這 3 區分別至少要有 6、6、4 題以上勾選「還算不少」，才是醫師認為需要進行其他進一步篩檢的標準。</div></div>
   </div>
 
   <div class="result" id="result"></div>
@@ -313,9 +313,9 @@ function calc() {
   const r = raterNow(), c = CUT[r];
   const ia = sub(0, 9), hi = sub(9, 18), odd = sub(18, 26), all = sub(0, 18);
   const norm = k => (grade && sex !== null) ? TW[r][k][Math.min(grade, 8) - 1][sex] : null;
-  const T = [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["反抗對立", "19–26", odd, norm("odd")]];
-  const A = [["注意力不足", "1–9", ia, c.ia], ["過動／衝動", "10–18", hi, c.hi], ["ADHD 綜合", "1–18", all, c.c], ["反抗對立", "19–26", odd, c.odd]];
-  const B = [["注意力不足", "1–9", ia.n2, 6, ia.n - ia.filled], ["過動／衝動", "10–18", hi.n2, 6, hi.n - hi.filled], ["反抗對立", "19–26", odd.n2, 4, odd.n - odd.filled]];
+  const T = [["注意力不足", "1–9", ia, norm("ia")], ["過動／衝動", "10–18", hi, norm("hi")], ["對立反抗", "19–26", odd, norm("odd")]];
+  const A = [["注意力不足", "1–9", ia, c.ia], ["過動／衝動", "10–18", hi, c.hi], ["ADHD 綜合", "1–18", all, c.c], ["對立反抗", "19–26", odd, c.odd]];
+  const B = [["注意力不足", "1–9", ia.n2, 6, ia.n - ia.filled], ["過動／衝動", "10–18", hi.n2, 6, hi.n - hi.filled], ["對立反抗", "19–26", odd.n2, 4, odd.n - odd.filled]];
   return { r, T, A, B, done: ans.filter(a => a !== null).length };
 }
 const RLABEL = { parent: "父母版", teacher: "老師版" };
