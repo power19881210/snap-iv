@@ -55,6 +55,8 @@ fieldset.item.missing { border-color: #c0392b; background: #fff5f4; }
 .result th, .result td { border-bottom: 1px solid #ddd; padding: .4rem; text-align: center; }
 .hint { color: #666; font-size: .82rem; line-height: 1.6; margin-top: .6rem; }
 .credit { text-align: center; color: #777; font-size: .8rem; margin-top: 2rem; }
+#dlEnd { display: block; margin: 22px auto 6px; padding: 14px 26px; font-size: 18px; font-weight: 700; border: 0; border-radius: 12px; background: #1f6f5c; color: #fff; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+#dlEndTip { text-align: center; font-size: 14px; color: #555; margin: 0 12px; }
 @media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- 紙本 PDF 頁面（794 × 1123 px = A4） ---------- */
@@ -228,6 +230,7 @@ fieldset.item.missing { border-color: #c0392b; background: #fff5f4; }
   <p class="hint">計分：總是如此 3、經常如此 2、偶爾如此 1、從不如此 0；第 3、4、9、11、49 題為反向題（0、1、2、3）。此線上版未提供切截分數，「達切截分數」與「結果」請依正式量表手冊由專業人員判定後填寫。本檢核表為篩檢工具，不等於診斷。</p>
 </div>
 </form>
+<div id="endDl"><button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">⚠ 答案不會自動保存，關掉網頁就會消失，請務必下載 PDF。</p></div>
 <p class="credit">量表編者：張正芬、吳佑佑、林迺超、陳冠杏</p>
 </main>
 <div id="render" aria-hidden="true"></div>
@@ -559,6 +562,7 @@ async function download(blankCopy) {
 }
 document.getElementById("dl").addEventListener("click", () => download(false));
 document.getElementById("dlBlank").addEventListener("click", () => download(true));
+document.getElementById("dlEnd").addEventListener("click", () => document.getElementById("dl").click());
 // ===== 漏答提醒 =====
 (() => {
   const C = { rowSel: "fieldset.item", evt: "change", ans: () => answers(), rows: () => QUESTIONS.map((_, i) => document.getElementById("it" + (i + 1))), idx: t => { const m = t.name && t.name.match(/^q(\d+)$/); return m ? +m[1] - 1 : null; } };

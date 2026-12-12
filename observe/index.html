@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181d);--card:light-dark(#fff,#1e232a);--ink:light-dark(#1d2433,#e8e6e1);--mute:light-dark(#5d6573,#9aa3b0);--line:light-dark(#d9d4c8,#343b45);--acc:light-dark(#b2452c,#f08a6c);--accbg:light-dark(#fbe9e3,#3a2520);--peer:light-dark(#e6eef8,#22303f);--peerink:light-dark(#2f5d9e,#8db4ec)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{color-scheme:light;--bg:#eceae6;--card:#fff;--ink:#222;--mute:#555;--line:#c9c9c9;--acc:#1f6f5c;--accbg:#e6f2ee;--peer:#e6eef8;--peerink:#2f5d9e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Noto Sans TC",sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.2;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
-input[type=text],input[type=date],input[type=time],input[type=number],textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+input[type=text],input[type=date],input[type=time],input[type=number],textarea{width:100%;font-size:16px;min-height:40px;padding:.35rem .5rem;border:1px solid #999;border-radius:.35rem;background:#fff}
 textarea{min-height:64px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,46 +24,67 @@ textarea{min-height:64px;resize:vertical}
 </head>
 <body>
 <style>
-header{background:var(--ink);color:var(--bg);padding:20px 16px 0}
-.wrap{max-width:1000px;margin:0 auto}
-header h1{font-size:clamp(26px,5vw,40px);font-weight:700}
-header p{margin:6px 0 14px;opacity:.8;font-size:15px}
-.tabs{display:flex;gap:4px}
-.tabs button{border:0;padding:12px 18px;border-radius:8px 8px 0 0;background:transparent;color:inherit;opacity:.7;cursor:pointer;min-height:44px;font-weight:700}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:700}
+.toolbar{position:sticky;top:0;z-index:10;display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.6rem .75rem;background:#2b2b2b;color:#fff;font-size:.9rem}
+.toolbar a{color:#fff}
+.toolbar button{font:inherit;border:0;border-radius:.45rem;padding:.5rem .9rem;cursor:pointer;min-height:40px}
+.btn-main{background:#fff;color:#111;font-weight:600}
+.btn-sub{background:#4a4a4a;color:#fff}
+.toolbar button:disabled{opacity:.5;cursor:wait}
+#saved{width:100%;text-align:center;font-size:.82rem;color:#ddd}
+#saved:empty{display:none}
+.btn{border:1px solid #888;background:#f4f4f4;border-radius:.45rem;padding:.4rem .9rem;min-height:40px;cursor:pointer;font-weight:600}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn:disabled{opacity:.5;cursor:wait}
-.btn.big{display:block;width:100%;margin-top:20px;padding:14px;font-size:18px}
-#saved{font-size:13px;color:var(--mute);margin-inline-start:auto}
-main{padding:16px}
-section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 auto 16px;max-width:1000px}
-.card h2{font-size:21px;margin-bottom:6px}
-.note{font-size:14px;color:var(--mute);margin:0 0 12px}
+.paper{max-width:860px;margin:1rem auto 3rem;padding:clamp(1rem,4vw,2rem);background:#fff}
+.paper h1{font-size:clamp(1.3rem,4vw,1.75rem);line-height:1.35;margin:0 0 .2rem;text-align:center}
+.paper>.subt{text-align:center;color:#555;margin:0 0 .6rem;font-size:.9rem}
+.switch{text-align:center;font-size:.9rem;margin:0 0 .8rem}
+.switch b,.switch button{display:inline-block;padding:.2rem .8rem;border-radius:999px;font:inherit;line-height:1.6}
+.switch b{background:var(--acc);color:#fff}
+.switch button{color:var(--acc);border:1px solid var(--acc);background:#fff;cursor:pointer}
+#dlEnd{display:block;margin:22px auto 6px;padding:14px 26px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#dlEnd:disabled{opacity:.6;cursor:wait}
+#dlEndTip{text-align:center;font-size:14px;color:#555;margin:0 12px}
+.credit{text-align:center;color:#777;font-size:.8rem;margin-top:2rem}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:14px;max-width:360px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.modal h2{font-size:18px;margin:0 0 10px;color:#b03a2e;border:0;padding:0}
+.modal p{font-size:15px;line-height:1.7;margin:0 0 16px}
+.modal .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.modal button,.modal a{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;text-decoration:none}
+.modal .okb{background:#2b2b2b;color:#fff}.modal .ext{background:#06c755;color:#fff}
+section.card{margin:0}
+.card h2{font-size:1.15rem;margin:1.6rem 0 .6rem;padding-bottom:.3rem;border-bottom:2px solid #2b2b2b}
+.note{background:#f7f6f2;border-radius:.5rem;padding:.5rem .8rem;font-size:.9rem;color:#333;margin:0 0 .8rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-label.f{display:block;font-size:14px;font-weight:700;color:var(--mute)}
+label.f{display:block;font-size:.92rem;font-weight:600;color:#222}
 label.f>*{margin-top:4px;font-weight:400;color:var(--ink)}
-.row2{display:flex;gap:6px;align-items:center}
+.row2{display:flex;gap:6px;align-items:center;white-space:nowrap}.row2 input[type=number]{width:4.5rem;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:15px;font-weight:400;color:var(--ink)}
+.chips label{display:inline-flex;align-items:center;gap:.3em;border:1px solid #bbb;border-radius:.4rem;padding:.25rem .6rem;min-height:40px;cursor:pointer;font-size:.92rem;font-weight:400;color:var(--ink)}
 .chips input{width:18px;height:18px;accent-color:var(--acc)}
 .chips label:has(input:checked){background:var(--accbg);border-color:var(--acc)}
 </style>
-<header><div class="wrap">
-<h1 id="ttl">國小學生入班觀察表</h1>
-<p id="sub">線上填寫，完成後下載 A4 PDF。資料只暫存在這台裝置的瀏覽器。</p>
-<div class="tabs" role="tablist">
-<button role="tab" data-v="school" aria-selected="true">學校老師版</button>
-<button role="tab" data-v="after" aria-selected="false">安親班老師版</button>
-</div></div></header>
-<div class="bar"><div class="wrap">
-<button class="btn pri" id="pdf">下載 PDF</button>
-<button class="btn" id="clr">清除重填</button>
-<span id="saved">尚未填寫</span>
+<div class="modal-bg" id="notice" role="dialog" aria-modal="true"><div class="modal">
+  <h2>開啟方式提醒</h2>
+  <p>請不要用 LINE 內建瀏覽器開啟本頁，<br>否則可能無法下載 PDF。<br>請改用外部瀏覽器（Chrome、Safari）開啟。</p>
+  <div class="row"><a class="ext" id="openExt" href="#" style="display:none">用外部瀏覽器開啟</a><button class="okb" id="noticeOk">確認</button></div>
 </div></div>
-<main id="form"></main>
+<div class="toolbar">
+  <a href="../forms/">量表入口</a>
+  <button class="btn-main" id="pdf">下載填答版 PDF</button>
+  <button class="btn-sub" id="pdfBlank">下載空白版 PDF</button>
+  <button class="btn-sub" id="clr">清除重填</button>
+  <div id="saved"></div>
+</div>
+<div class="paper">
+<h1 id="ttl">國小學生入班觀察表</h1>
+<p class="subt" id="subt"></p>
+<p class="switch" id="sw"></p>
+<div id="form"></div>
+<div id="endDl"><button type="button" id="dlEnd">填完了，下載 PDF</button><p id="dlEndTip">資料只暫存在這台裝置的瀏覽器，換手機或清除瀏覽資料就會消失，請記得下載 PDF。</p></div>
+<p class="credit">本表為行為觀察紀錄，供專業人員評估參考，不作為診斷依據。</p>
+</div>
 
 <style>
 .timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -71,7 +92,7 @@ label.f>*{margin-top:4px;font-weight:400;color:var(--ink)}
 .segs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
 .segs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;min-width:4.5em}
-.grp{font-weight:700;margin:14px 0 6px;color:var(--acc);font-size:15px}
+.grp{font-weight:700;margin:1rem 0 .3rem;padding:.2rem .5rem;border-left:4px solid var(--acc);background:#f3f7f5;font-size:.95rem;color:#222}
 .beh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .beh input[type=text]{padding:6px 8px}
 .ctr{display:flex;align-items:center;gap:2px;border-radius:8px;padding:2px}
@@ -91,7 +112,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 </style>
 
 <style>
-.abc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.abc{border:1px solid #ccc;border-radius:.5rem;background:#fafafa;padding:12px;margin-bottom:10px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .abc .hd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.abc .hd b,.abc .hd button{white-space:nowrap}
 .abc .hd input{max-width:140px}
 .del{margin-inline-start:auto;border:0;background:none;color:var(--mute);cursor:pointer;min-height:44px;padding:0 8px}
@@ -103,7 +124,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 .sc button small{display:block;font-size:10px;font-weight:400}
 .sc button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .item input{grid-column:1/-1}
-.sub{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;padding:10px 12px;background:var(--accbg);border-radius:8px;font-weight:700}
+.sub{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;padding:.7rem 1rem;background:#f5f4f1;border-radius:.5rem;font-weight:700;color:var(--acc)}
 .sum th,.sum td{border:1px solid var(--line);padding:6px;vertical-align:top;font-size:15px}
 .sum th{text-align:start;width:24%}
 @media(max-width:640px){.item{grid-template-columns:1fr}.sc{justify-content:space-between}.sc button{flex:1}.beh{grid-template-columns:1fr 1fr}.beh>:first-child{grid-column:1/-1}.sum,.sum tbody,.sum tr,.sum td,.sum th{display:block;width:100%}.sum tr{margin-bottom:8px}.sum thead{display:none}.sum td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
@@ -129,7 +150,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:8px 16px 40px}
 .pg .ft{position:absolute}
 </style>
 <div id="dlg" role="dialog" aria-modal="true"><div><p id="dlgt"></p><div class="row2"><button class="btn" id="dno">取消</button><button class="btn pri" id="dyes">確定</button></div></div></div>
-<footer>本表為行為觀察紀錄，供專業人員評估參考，不作為診斷依據。｜<a href="../forms/" style="color:inherit">量表入口</a></footer>
+
 <div id="pp" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -141,7 +162,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SEG=['第 1 個 10 分','第 2 個 10 分','第 3 個 10 分','第 4 個 10 分'];
 
 const V={
-school:{title:'國小學生入班觀察表',sub:'提供心評人員／醫師評估之學校情境觀察資料（教師或心評人員填寫）',file:'入班觀察表',
+school:{name:'學校老師版',title:'國小學生入班觀察表',sub:'提供心評人員／醫師評估之學校情境觀察資料（教師或心評人員填寫）',file:'入班觀察表',
  basic:[['name','學生姓名'],['cls','班級'],['course','觀察課程（選問題行為較明顯者）'],['place','上課地點'],['teacher','任課老師'],['seat','座位','seat'],['date','觀察日期','date'],['time','觀察時間','time2'],['ctx','情境','chk',['上午','下午','整日']],['rec','記錄者'],['peer','對照同儕座號（同性別、座位相近、表現一般）'],['peersex','對照同儕性別','chk',['男','女']]],
  tally:[['自顧行為',['發呆、不專心','東張西望','無精打采','玩弄物品','看其他書籍','在書本畫畫']],['干擾行為',['離開座位','和同學玩、說話','捉弄同學','製造噪音、吵鬧']],['上課表現',['專心聽講','翻開課本','回答問題','書寫作業']]],
  actT:['班級進行活動','任課老師處理情形','學生反應'],
@@ -150,7 +171,7 @@ school:{title:'國小學生入班觀察表',sub:'提供心評人員／醫師評�
  fin:[['f1','（一）個案狀況　1. 問題行為概述'],['f2','2. 學校生活'],['f3','3. 身心特質'],['f4','（二）建議'],['f5','二、任課老師之補充說明']],
  finH:'一、觀察結果敘述',
  sign:[['s1','觀察者'],['s2','任課老師'],['s3','日期','date']]},
-after:{title:'國小學生安親班行為觀察表',sub:'提供學校、心評人員或醫師評估之課後情境觀察資料（安親班老師填寫）',file:'安親班行為觀察表',
+after:{name:'安親班老師版',title:'國小學生安親班行為觀察表',sub:'提供學校、心評人員或醫師評估之課後情境觀察資料（安親班老師填寫）',file:'安親班行為觀察表',
  basic:[['name','學生姓名'],['cls','年級／班級'],['center','安親班名稱'],['teacher','安親老師'],['date','觀察日期','date'],['time','觀察時間','time2'],['act','主要活動','chk',['寫作業','課業輔導','才藝課','自由活動']],['n','同時段在場學生數'],['rec','記錄者'],['peer','對照同儕代號（同性別、座位相近、表現一般）'],['peersex','對照同儕性別','chk',['男','女']]],
  tally:[['自顧行為',['發呆、不專心','東張西望','玩弄物品','做與作業無關的事（看漫畫、畫畫）']],['干擾行為',['離開座位','和同學玩、說話','捉弄同學','製造噪音、吵鬧']],['作業表現',['自己拿出作業開始寫','獨立書寫','主動求助','完成訂正']]],
  actT:['進行活動（科目／作業）','安親老師處理情形','學生反應'],
@@ -169,9 +190,9 @@ const SL=['從未','偶爾','有時','經常','一直'];
 const SUMR=[['sit','最常出現的情境'],['freq','一天約出現次數'],['dur','每次持續時間（約）'],['ante','常見引發因素（前事）'],['peerc','與對照同儕比較','chk',['明顯較多','略多','相近']],['rec','成人提醒後能否恢復','chk',['可以','部分可以','困難']],['imp','對學習／同儕互動的影響']];
 
 let ver='school',S;
-const blank=()=>({f:{},t:{},seg:0,sc:{},ex:{},abc:[{}],ot:['','']});
+const blank0=()=>({f:{},t:{},seg:0,sc:{},ex:{},abc:[{}],ot:['','']});
 const key=v=>'obsform-'+v;
-const load=v=>{try{const j=JSON.parse(localStorage.getItem(key(v)));if(j)return Object.assign(blank(),j)}catch(e){}return blank()};
+const load=v=>{try{const j=JSON.parse(localStorage.getItem(key(v)));if(j)return Object.assign(blank0(),j)}catch(e){}return blank0()};
 let tmr;
 const save=()=>{try{localStorage.setItem(key(ver),JSON.stringify(S));$('#saved').textContent='已自動暫存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}catch(e){$('#saved').textContent='此瀏覽器無法暫存，請填完立即下載'}};
 const q=()=>{clearTimeout(tmr);tmr=setTimeout(save,400)};
@@ -194,10 +215,10 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 
 function render(){
  const C=V[ver];
- $('#ttl').textContent=C.title;
- document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ver));
+ $('#ttl').textContent=C.title;$('#subt').textContent=C.sub;
+ const o=ver==='school'?'after':'school';$('#sw').innerHTML=`<b>${V[ver].name}</b> <button type="button" data-v="${o}">切換到${V[o].name}</button>`;
  let h=`<section class="card"><h2>基本資料</h2><p class="note">只記錄「實際看到的行為」，不寫「很皮、故意、不乖」等標籤。建議連續觀察 3–5 天，涵蓋不同活動。</p><div class="grid">${C.basic.map(x=>fld(x)).join('')}</div></section>`;
- h+=`<section class="card"><h2>一、行為畫記（每 10 分鐘）</h2><p class="note">選好目前時段，看到行為就按「＋」。紅色是個案，藍色是對照同儕。按「開始計時」會每 10 分鐘自動換時段。</p>
+ h+=`<section class="card"><h2>一、行為畫記（每 10 分鐘）</h2><p class="note">選好目前時段，看到行為就按「＋」。綠色是個案，藍色是對照同儕。按「開始計時」會每 10 分鐘自動換時段。</p>
  <div class="timer"><button class="btn" id="go">開始計時</button><span id="clock">00:00</span><div class="segs" id="segs">${SEG.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.seg===i}">${s.replace(' 10 分','')}</button>`).join('')}</div></div>
  <div class="legend"><span><b style="background:var(--accbg);border:1px solid var(--acc)"></b>個案（本時段／合計）</span><span><b style="background:var(--peer);border:1px solid var(--peerink)"></b>同儕</span></div><div id="behs"></div>
  <details><summary>查看畫記總表</summary><div class="scroll"><table class="mx" id="mx"></table></div></details></section>`;
@@ -206,10 +227,10 @@ function render(){
  h+=`<section class="card"><h2>三、ABC 行為事件紀錄</h2><p class="note">同一個行為（例如沒照指令做）可能是「做不到」（分心、忘記），也可能是「不想做」（拒絕、爭辯）。依前後情境勾選初步判斷，不確定就勾「不確定」。</p><div id="abcs"></div><button class="btn" id="addabc">＋ 新增一筆事件</button></section>`;
  h+=`<section class="card"><h2>行為評分</h2><p class="note">0 從未　1 偶爾　2 有時　3 經常　4 幾乎一直。注意力、過動衝動、對立違抗分開計分；再按一次可取消。</p>${SC.map(([t,id,it])=>`<h3 class="grp" style="font-size:18px;margin-top:20px">${t}</h3>${it.map(([n,d],i)=>{const k=id+i;return `<div class="item"><span class="t">${n}<span class="d">${d}</span></span><div class="sc" data-i="${k}">${[0,1,2,3,4].map(v=>`<button aria-pressed="${S.sc[k]===v}" data-v="${v}" aria-label="${n} ${v}分 ${SL[v]}">${v}<small>${SL[v]}</small></button>`).join('')}</div><input type="text" placeholder="實際例子／次數（選填）" data-x="${k}" value="${esc(S.ex[k]??'')}"></div>`}).join('')}<div class="sub" id="sub-${id}"></div>`).join('')}</section>`;
  h+=`<section class="card"><h2>七、觀察摘要</h2><table class="sum"><thead><tr><th></th><th>注意力／過動／衝動</th><th>對立違抗</th></tr></thead><tbody>${SUMR.map(([k,l,t,o])=>`<tr><th>${l}</th>${['a','b'].map((c,j)=>`<td data-l="${j?'對立違抗':'注意力／過動／衝動'}">${t?fld([k+c,'',t,o],'sm'):`<input type="text" data-k="sm.${k}${c}" value="${esc(S.f['sm.'+k+c]??'')}">`}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
- h+=`<section class="card"><h2>八、綜合建議</h2><p class="note">${C.finH}</p>${C.fin.map(([k,l])=>fld([k,l,'text'],'fin')).join('')}<div class="grid" style="margin-top:12px">${C.sign.map(x=>fld(x,'sg')).join('')}</div><button class="btn pri big" id="pdf2">下載 PDF</button></section>`;
+ h+=`<section class="card"><h2>八、綜合建議</h2><p class="note">${C.finH}</p>${C.fin.map(([k,l])=>fld([k,l,'text'],'fin')).join('')}<div class="grid" style="margin-top:12px">${C.sign.map(x=>fld(x,'sg')).join('')}</div></section>`;
  $('#form').innerHTML=h;
  drawBehs();drawABC();subs();
- $('#saved').textContent=Object.keys(S.f).length?'已載入暫存資料':'尚未填寫';
+ $('#saved').textContent=Object.keys(S.f).length?'已載入這台裝置暫存的資料':'';
 }
 
 function drawBehs(){
@@ -250,8 +271,7 @@ F.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id==='addabc'){S.abc.push({});drawABC();q()}
  else if(b.dataset.del){S.abc.splice(+b.dataset.del,1);if(!S.abc.length)S.abc.push({});drawABC();q()}
  else if(b.dataset.now){const d=new Date(),v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.abc[+b.dataset.now].t=v;drawABC();q()}
- else if(b.id==='go')toggleTimer()
- else if(b.id==='pdf2')$('#pdf').click()});
+ else if(b.id==='go')toggleTimer()});
 
 let t0=null,iv=null,auto=true;
 function setSeg(i){S.seg=i;document.querySelectorAll('#segs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===i));drawBehs();q()}
@@ -262,14 +282,14 @@ function toggleTimer(){const g=$('#go');
   $('#clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   const k=Math.min(3,Math.floor(s/600));if(auto&&k!==S.seg)setSeg(k)},1000)}
 
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===ver)return;
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===ver)return;
  save();if(iv)toggleTimer();ver=b.dataset.v;try{localStorage.setItem('obsform-ver',ver)}catch(x){}S=load(ver);render()});
 
 let onYes=null;
 const ask=(t,f)=>{$('#dlgt').textContent=t;onYes=f;$('#dlg').classList.add('on');$('#dyes').focus()};
 $('#dno').onclick=()=>$('#dlg').classList.remove('on');
 $('#dyes').onclick=()=>{$('#dlg').classList.remove('on');onYes&&onYes()};
-$('#clr').onclick=()=>ask(`確定清除「${V[ver].title}」的所有內容？清除後無法復原。`,()=>{if(iv)toggleTimer();S=blank();try{localStorage.removeItem(key(ver))}catch(e){}render()});
+$('#clr').onclick=()=>ask(`確定清除「${V[ver].title}」的所有內容？清除後無法復原。`,()=>{if(iv)toggleTimer();S=blank0();try{localStorage.removeItem(key(ver))}catch(e){}render()});
 
 /* ---------- PDF ---------- */
 const val=k=>{const v=S.f[k];return Array.isArray(v)?v.join('、'):(v??'')};
@@ -280,7 +300,8 @@ function bval([k,l,t,o],pre='f'){const id=pre+'.'+k;
  if(t==='time2')return `${esc(S.f[id+'.a']||'＿＿：＿＿')} 至 ${esc(S.f[id+'.b']||'＿＿：＿＿')}`;
  if(t==='seat')return `第 ${esc(S.f[id+'.a']||'＿')} 排　第 ${esc(S.f[id+'.b']||'＿')} 位`;
  return `<span class="pre">${esc(val(id))}</span>`}
-function pages(){const C=V[ver],B=C.basic,P=[];
+function pages(blank){if(blank){const keep=S;S=blank0();S.abc=[{},{},{},{}];try{return pages(false)}finally{S=keep}}
+ const C=V[ver],B=C.basic,P=[];
  let rows='';for(let i=0;i<B.length;i+=2)rows+=`<tr>${[B[i],B[i+1]].map(x=>x?`<td class="g" style="width:17%">${esc(x[1].replace(/（.*）/,''))}</td><td style="width:33%">${bval(x)}</td>`:'<td class="g"></td><td></td>').join('')}</tr>`;
  let g='',tr='';const bs=behs();
  for(const [gr,b] of bs){const t=tv(b),n=bs.filter(x=>x[0]===gr).length;
@@ -342,10 +363,11 @@ function drawDom(pdf,pg,root,k){
    run+=t[i];last=rr.right}
   flush()}}
 
-$('#pdf').onclick=async()=>{const btn=$('#pdf');
+const BTN=['#pdf','#pdfBlank','#dlEnd'];
+async function makePdf(blank){
  if(!window.jspdf){$('#saved').textContent='PDF 元件尚未載入，請稍後再試';return}
- btn.disabled=true;btn.textContent='產生中…';const b2=$('#pdf2');if(b2){b2.disabled=true;b2.textContent='產生中…'}save();
- try{const pp=$('#pp'),P=pages();
+ const lab=BTN.map(k=>$(k).textContent);BTN.forEach(k=>{$(k).disabled=true});$(blank?'#pdfBlank':'#pdf').textContent='產生中…';if(!blank)save();
+ try{const pp=$('#pp'),P=pages(blank);
   let text=true;try{$('#saved').textContent='載入字型中…（第一次約需數秒）';await loadFont()}catch(e){text=false}
   if(!text&&!window.html2canvas)throw new Error('無法載入字型');
   pp.classList.toggle('tx',text);
@@ -360,12 +382,17 @@ $('#pdf').onclick=async()=>{const btn=$('#pdf');
    if(text){drawDom(pdf,els[i],inn,k);drawDom(pdf,els[i],els[i].querySelector('.ft'),1)}
    else{const cv=await html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297)}}
   pp.innerHTML='';
-  const blob=pdf.output('blob'),nm=`${V[ver].file}_${(S.f['f.name']||'未命名').replace(/[\\/:*?"<>|]/g,'')}_${S.f['f.date']||new Date().toLocaleDateString('sv')}.pdf`;
+  const blob=pdf.output('blob'),nm=blank?`${V[ver].file}_空白版.pdf`:`${V[ver].file}_${(S.f['f.name']||'未命名').replace(/[\\/:*?"<>|]/g,'')}_${S.f['f.date']||new Date().toLocaleDateString('sv')}.pdf`;
   const d=dl?await within(dl,3000):null;
   if(d){try{await d.save({filename:nm,data:blob});$('#saved').textContent='已下載 PDF'}catch(e){$('#saved').textContent='下載已取消'}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#saved').textContent=text?'已產生 PDF（文字可複製）':'已產生 PDF'}
  }catch(e){$('#saved').textContent='產生 PDF 失敗：'+e.message}
- btn.disabled=false;btn.textContent='下載 PDF';const b3=$('#pdf2');if(b3){b3.disabled=false;b3.textContent='下載 PDF'}};
+ BTN.forEach((k,i)=>{$(k).disabled=false;$(k).textContent=lab[i]})}
+$('#pdf').onclick=()=>makePdf(false);
+$('#pdfBlank').onclick=()=>makePdf(true);
+$('#dlEnd').onclick=()=>makePdf(false);
+(function(){const bg=$('#notice');$('#noticeOk').onclick=()=>bg.remove();
+ if(/\bLine\//i.test(navigator.userAgent)){const a=$('#openExt'),u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');a.href=u.toString();a.style.display=''}})();
 
 render();
 }
