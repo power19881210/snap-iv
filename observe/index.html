@@ -59,7 +59,7 @@ section.card{margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
 label.f{display:block;font-size:.92rem;font-weight:600;color:#222}
 label.f>*{margin-top:4px;font-weight:400;color:var(--ink)}
-.row2{display:flex;gap:6px;align-items:center;white-space:nowrap}.row2 input[type=number]{width:4.5rem;flex:none}
+.row2{display:flex;gap:6px;align-items:center;white-space:nowrap}.row2 .btn{flex:none}div.f{font-size:.92rem;font-weight:600}div.f .tm{margin-top:4px;font-weight:400}.row2 input[type=number]{width:4.5rem;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chips label{display:inline-flex;align-items:center;gap:.3em;border:1px solid #bbb;border-radius:.4rem;padding:.25rem .6rem;min-height:40px;cursor:pointer;font-size:.92rem;font-weight:400;color:var(--ink)}
 .chips input{width:18px;height:18px;accent-color:var(--acc)}
@@ -203,8 +203,8 @@ S=load(ver);
 const fld=([k,l,t,o],pre='f')=>{
  const id=pre+'.'+k,v=S.f[id]??'';
  if(t==='chk')return `<label class="f">${esc(l)}<div class="chips">${o.map(x=>`<label><input type="checkbox" data-k="${id}" value="${esc(x)}"${(S.f[id]||[]).includes(x)?' checked':''}>${esc(x)}</label>`).join('')}</div></label>`;
- if(t==='date')return `<label class="f">${esc(l)}<input type="date" data-k="${id}" value="${esc(v)}"></label>`;
- if(t==='time2')return `<label class="f">${esc(l)}<span class="row2"><input type="time" data-k="${id}.a" value="${esc(S.f[id+'.a']??'')}">～<input type="time" data-k="${id}.b" value="${esc(S.f[id+'.b']??'')}"></span></label>`;
+ if(t==='date')return `<label class="f">${esc(l)}<span class="row2"><input type="date" data-k="${id}" value="${esc(v)}"><button type="button" class="btn" data-set="${id}" data-w="d">今天</button></span></label>`;
+ if(t==='time2')return `<div class="f"><span class="lb">${esc(l)}</span><span class="row2 tm"><span>從</span><input type="time" data-k="${id}.a" value="${esc(S.f[id+'.a']??'')}" aria-label="開始時間"><button type="button" class="btn" data-set="${id}.a" data-w="t">現在</button></span><span class="row2 tm"><span>至</span><input type="time" data-k="${id}.b" value="${esc(S.f[id+'.b']??'')}" aria-label="結束時間"><button type="button" class="btn" data-set="${id}.b" data-w="t">現在</button></span></div>`;
  if(t==='seat')return `<label class="f">${esc(l)}<span class="row2">第<input type="number" min="1" data-k="${id}.a" value="${esc(S.f[id+'.a']??'')}">排 第<input type="number" min="1" data-k="${id}.b" value="${esc(S.f[id+'.b']??'')}">位</span></label>`;
  if(t==='text')return `<label class="f">${esc(l)}<textarea data-k="${id}">${esc(v)}</textarea></label>`;
  return `<label class="f">${esc(l)}<input type="text" data-k="${id}" value="${esc(v)}"></label>`};
@@ -274,7 +274,9 @@ F.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id==='addabc'){S.abc.push({});drawABC();q()}
  else if(b.dataset.del){S.abc.splice(+b.dataset.del,1);if(!S.abc.length)S.abc.push({});drawABC();q()}
  else if(b.dataset.now){const d=new Date(),v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.abc[+b.dataset.now].t=v;drawABC();q()}
- else if(b.id==='go')toggleTimer()});
+ else if(b.id==='go')toggleTimer()
+ else if(b.dataset.set){const d=new Date(),z=n=>String(n).padStart(2,'0'),v=b.dataset.w==='d'?d.toLocaleDateString('sv'):z(d.getHours())+':'+z(d.getMinutes());
+  S.f[b.dataset.set]=v;const el=F.querySelector(`input[data-k="${CSS.escape(b.dataset.set)}"]`);if(el)el.value=v;q()}});
 
 let t0=null,iv=null,auto=true;
 function setSeg(i){S.seg=i;document.querySelectorAll('#segs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===i));drawBehs();q()}
