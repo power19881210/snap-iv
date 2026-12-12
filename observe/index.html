@@ -171,7 +171,7 @@ school:{name:'學校老師版',title:'國小學生入班觀察表',sub:'提供�
  fin:[['f1','（一）個案狀況　1. 問題行為概述'],['f2','2. 學校生活'],['f3','3. 身心特質'],['f4','（二）建議'],['f5','二、任課老師之補充說明']],
  finH:'一、觀察結果敘述',
  sign:[['s1','觀察者'],['s2','任課老師'],['s3','日期','date']]},
-after:{name:'安親班老師版',title:'國小學生安親班行為觀察表',sub:'提供學校、心評人員或醫師評估之課後情境觀察資料（安親班老師填寫）',file:'安親班行為觀察表',
+after:{name:'安親班老師版',simple:1,title:'國小學生安親班行為觀察表',sub:'提供學校、心評人員或醫師評估之課後情境觀察資料（安親班老師填寫）',file:'安親班行為觀察表',
  basic:[['name','學生姓名'],['cls','年級／班級'],['center','安親班名稱'],['teacher','安親老師'],['date','觀察日期','date'],['time','觀察時間','time2'],['act','主要活動','chk',['寫作業','課業輔導','才藝課','自由活動']],['n','同時段在場學生數'],['rec','記錄者'],['peer','對照同儕代號（同性別、座位相近、表現一般）'],['peersex','對照同儕性別','chk',['男','女']]],
  tally:[['自顧行為',['發呆、不專心','東張西望','玩弄物品','做與作業無關的事（看漫畫、畫畫）']],['干擾行為',['離開座位','和同學玩、說話','捉弄同學','製造噪音、吵鬧']],['作業表現',['自己拿出作業開始寫','獨立書寫','主動求助','完成訂正']]],
  actT:['進行活動（科目／作業）','安親老師處理情形','學生反應'],
@@ -218,11 +218,14 @@ function render(){
  $('#ttl').textContent=C.title;$('#subt').textContent=C.sub;
  const o=ver==='school'?'after':'school';$('#sw').innerHTML=`<b>${V[ver].name}</b> <button type="button" data-v="${o}">切換到${V[o].name}</button>`;
  let h=`<section class="card"><h2>基本資料</h2><p class="note">只記錄「實際看到的行為」，不寫「很皮、故意、不乖」等標籤。建議連續觀察 3–5 天，涵蓋不同活動。</p><div class="grid">${C.basic.map(x=>fld(x)).join('')}</div></section>`;
- h+=`<section class="card"><h2>一、行為畫記（每 10 分鐘）</h2><p class="note">選好目前時段，看到行為就按「＋」。綠色是個案，藍色是對照同儕。按「開始計時」會每 10 分鐘自動換時段。</p>
+ const SM=!!C.simple;if(SM)S.seg=0;
+ h+=SM?`<section class="card"><h2>一、行為畫記</h2><p class="note">不用分時段。觀察期間看到行為就按「＋」，按錯按「−」。綠色是個案，藍色是對照同儕（可不填）。</p><div id="behs"></div></section>`
+ :`<section class="card"><h2>一、行為畫記（每 10 分鐘）</h2><p class="note">選好目前時段，看到行為就按「＋」。綠色是個案，藍色是對照同儕。按「開始計時」會每 10 分鐘自動換時段。</p>
  <div class="timer"><button class="btn" id="go">開始計時</button><span id="clock">00:00</span><div class="segs" id="segs">${SEG.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.seg===i}">${s.replace(' 10 分','')}</button>`).join('')}</div></div>
  <div class="legend"><span><b style="background:var(--accbg);border:1px solid var(--acc)"></b>個案（本時段／合計）</span><span><b style="background:var(--peer);border:1px solid var(--peerink)"></b>同儕</span></div><div id="behs"></div>
  <details><summary>查看畫記總表</summary><div class="scroll"><table class="mx" id="mx"></table></div></details></section>`;
- h+=`<section class="card"><h2>各時段活動與處理情形</h2><div class="grid">${SEG.map((s,i)=>`<div><b>${s}</b>${C.actT.map((t,j)=>fld([`${i}.${j}`,t,'text'],'act')).join('')}</div>`).join('')}</div></section>`;
+ h+=SM?`<section class="card"><h2>老師處理與學生反應</h2>${fld(['hdl','老師常用的提醒或處理方式','text'],'act')}${fld(['rsp','學生通常的反應','text'],'act')}</section>`
+ :`<section class="card"><h2>各時段活動與處理情形</h2><div class="grid">${SEG.map((s,i)=>`<div><b>${s}</b>${C.actT.map((t,j)=>fld([`${i}.${j}`,t,'text'],'act')).join('')}</div>`).join('')}</div></section>`;
  h+=`<section class="card"><h2>${C.s2}</h2><div class="grid">${C.s2rows.map(([l,t,o],i)=>fld(['s2.'+i,l,t,o])).join('')}</div></section>`;
  h+=`<section class="card"><h2>三、ABC 行為事件紀錄</h2><p class="note">同一個行為（例如沒照指令做）可能是「做不到」（分心、忘記），也可能是「不想做」（拒絕、爭辯）。依前後情境勾選初步判斷，不確定就勾「不確定」。</p><div id="abcs"></div><button class="btn" id="addabc">＋ 新增一筆事件</button></section>`;
  h+=`<section class="card"><h2>行為評分</h2><p class="note">0 從未　1 偶爾　2 有時　3 經常　4 幾乎一直。注意力、過動衝動、對立違抗分開計分；再按一次可取消。</p>${SC.map(([t,id,it])=>`<h3 class="grp" style="font-size:18px;margin-top:20px">${t}</h3>${it.map(([n,d],i)=>{const k=id+i;return `<div class="item"><span class="t">${n}<span class="d">${d}</span></span><div class="sc" data-i="${k}">${[0,1,2,3,4].map(v=>`<button aria-pressed="${S.sc[k]===v}" data-v="${v}" aria-label="${n} ${v}分 ${SL[v]}">${v}<small>${SL[v]}</small></button>`).join('')}</div><input type="text" placeholder="實際例子／次數（選填）" data-x="${k}" value="${esc(S.ex[k]??'')}"></div>`}).join('')}<div class="sub" id="sub-${id}"></div>`).join('')}</section>`;
@@ -239,11 +242,11 @@ function drawBehs(){
   if(gr!==g){h+=`<div class="grp">${gr}</div>`;g=gr}
   const t=tv(b);
   h+=`<div class="beh"><span>${lab?esc(lab):`<input type="text" placeholder="其他行為（自填）" data-k="o.${b}" value="${esc(S.f['o.'+b]??'')}">`}</span>
-  <div class="ctr c" data-b="${esc(b)}" data-w="c"><button data-d="-1" aria-label="個案減一">−</button><span class="n">${t.c[S.seg]}<small>共 ${sum(t.c)}</small></span><button data-d="1" aria-label="個案加一">＋</button></div>
-  <div class="ctr p" data-b="${esc(b)}" data-w="p"><button data-d="-1" aria-label="同儕減一">−</button><span class="n">${t.p[S.seg]}<small>共 ${sum(t.p)}</small></span><button data-d="1" aria-label="同儕加一">＋</button></div></div>`}
+  <div class="ctr c" data-b="${esc(b)}" data-w="c"><button data-d="-1" aria-label="個案減一">−</button><span class="n">${V[ver].simple?sum(t.c):`${t.c[S.seg]}<small>共 ${sum(t.c)}</small>`}</span><button data-d="1" aria-label="個案加一">＋</button></div>
+  <div class="ctr p" data-b="${esc(b)}" data-w="p"><button data-d="-1" aria-label="同儕減一">−</button><span class="n">${V[ver].simple?sum(t.p):`${t.p[S.seg]}<small>共 ${sum(t.p)}</small>`}</span><button data-d="1" aria-label="同儕加一">＋</button></div></div>`}
  $('#behs').innerHTML=h;drawMx()}
 const bl=b=>b.startsWith('o')&&b.length===2?(S.f['o.'+b]||'其他'):b;
-function drawMx(){$('#mx').innerHTML=`<tr><th>行為</th>${SEG.map((s,i)=>`<th>${i+1}</th>`).join('')}<th>個案合計</th><th class="pc">同儕合計</th></tr>`+behs().map(([g,b])=>{const t=tv(b);return `<tr><td>${esc(bl(b))}</td>${t.c.map(n=>`<td>${n||''}</td>`).join('')}<td><b>${sum(t.c)||''}</b></td><td class="pc">${sum(t.p)||''}</td></tr>`}).join('')}
+function drawMx(){if(!$('#mx'))return;$('#mx').innerHTML=`<tr><th>行為</th>${SEG.map((s,i)=>`<th>${i+1}</th>`).join('')}<th>個案合計</th><th class="pc">同儕合計</th></tr>`+behs().map(([g,b])=>{const t=tv(b);return `<tr><td>${esc(bl(b))}</td>${t.c.map(n=>`<td>${n||''}</td>`).join('')}<td><b>${sum(t.c)||''}</b></td><td class="pc">${sum(t.p)||''}</td></tr>`}).join('')}
 
 function drawABC(){
  $('#abcs').innerHTML=S.abc.map((r,i)=>`<div class="abc" data-r="${i}"><div class="hd"><b>事件 ${i+1}</b><input type="time" data-a="t" value="${esc(r.t??'')}" aria-label="時間"><button class="btn" data-now="${i}">現在</button><button class="del" data-del="${i}">刪除</button></div>
@@ -263,7 +266,7 @@ F.addEventListener('input',e=>{const el=e.target;
  q()});
 F.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){const c=b.closest('.ctr'),t=tv(c.dataset.b),a=t[c.dataset.w];a[S.seg]=Math.max(0,a[S.seg]+ +b.dataset.d);
-  c.querySelector('.n').innerHTML=`${a[S.seg]}<small>共 ${sum(a)}</small>`;drawMx();q()}
+  c.querySelector('.n').innerHTML=V[ver].simple?String(sum(a)):`${a[S.seg]}<small>共 ${sum(a)}</small>`;drawMx();q()}
  else if(b.dataset.s!==undefined){auto=false;setSeg(+b.dataset.s)}
  else if(b.parentElement.classList.contains('sc')){const k=b.parentElement.dataset.i,v=+b.dataset.v;
   if(S.sc[k]===v)delete S.sc[k];else S.sc[k]=v;
@@ -305,11 +308,12 @@ function pages(blank){if(blank){const keep=S;S=blank0();S.abc=[{},{},{},{}];try{
  let rows='';for(let i=0;i<B.length;i+=2)rows+=`<tr>${[B[i],B[i+1]].map(x=>x?`<td class="g" style="width:17%">${esc(x[1].replace(/（.*）/,''))}</td><td style="width:33%">${bval(x)}</td>`:'<td class="g"></td><td></td>').join('')}</tr>`;
  let g='',tr='';const bs=behs();
  for(const [gr,b] of bs){const t=tv(b),n=bs.filter(x=>x[0]===gr).length;
-  tr+=`<tr>${gr!==g?`<td class="g c" rowspan="${n}">${gr}</td>`:''}<td>${esc(/^o\d$/.test(b)?(S.f['o.'+b]||''):b)}</td>${t.c.map(x=>`<td class="c">${x||''}</td>`).join('')}<td class="c"><b>${sum(t.c)||''}</b></td><td class="c b">${sum(t.p)||''}</td></tr>`;g=gr}
+  tr+=`<tr>${gr!==g?`<td class="g c" rowspan="${n}">${gr}</td>`:''}<td>${esc(/^o\d$/.test(b)?(S.f['o.'+b]||''):b)}</td>${C.simple?'':t.c.map(x=>`<td class="c">${x||''}</td>`).join('')}<td class="c"><b>${sum(t.c)||''}</b></td><td class="c b">${sum(t.p)||''}</td></tr>`;g=gr}
  P.push(`<h1>${C.title}</h1><div class="s">${C.sub}</div><table>${rows}</table>
  <div class="k" style="margin-top:6px">只記錄實際看到的行為；建議連續觀察 3–5 天，涵蓋不同活動。</div>
- <h3>一、行為畫記（每 10 分鐘，數字為出現次數）</h3><table><tr><th style="width:12%">類別</th><th>行為</th>${SEG.map((s,i)=>`<th style="width:10%">第 ${i+1} 個<br>10 分鐘</th>`).join('')}<th style="width:9%">個案<br>合計</th><th style="width:9%" class="b">同儕<br>合計</th></tr>${tr}</table>`);
- P.push(`<h3>各時段活動與處理情形</h3><table><tr><th style="width:13%">時段</th>${C.actT.map(t=>`<th>${t}</th>`).join('')}</tr>${SEG.map((s,i)=>`<tr><td class="g c">${s}</td>${C.actT.map((_,j)=>`<td class="pre" style="height:58px">${esc(S.f[`act.${i}.${j}`]??'')}</td>`).join('')}</tr>`).join('')}</table>
+ ${C.simple?`<h3>一、行為畫記（整段觀察期間出現次數）</h3><table><tr><th style="width:14%">類別</th><th>行為</th><th style="width:16%">個案次數</th><th style="width:16%" class="b">對照同儕次數</th></tr>${tr}</table>`
+ :`<h3>一、行為畫記（每 10 分鐘，數字為出現次數）</h3><table><tr><th style="width:12%">類別</th><th>行為</th>${SEG.map((s,i)=>`<th style="width:10%">第 ${i+1} 個<br>10 分鐘</th>`).join('')}<th style="width:9%">個案<br>合計</th><th style="width:9%" class="b">同儕<br>合計</th></tr>${tr}</table>`}`);
+ P.push(`${C.simple?`<h3>老師處理與學生反應</h3><table>${[['hdl','老師常用的提醒或處理方式'],['rsp','學生通常的反應']].map(([k,l])=>`<tr><td class="g" style="width:20%">${l}</td><td class="pre" style="height:80px">${esc(S.f['act.'+k]??'')}</td></tr>`).join('')}</table>`:`<h3>各時段活動與處理情形</h3><table><tr><th style="width:13%">時段</th>${C.actT.map(t=>`<th>${t}</th>`).join('')}</tr>${SEG.map((s,i)=>`<tr><td class="g c">${s}</td>${C.actT.map((_,j)=>`<td class="pre" style="height:58px">${esc(S.f[`act.${i}.${j}`]??'')}</td>`).join('')}</tr>`).join('')}</table>`}
  <h3>${C.s2}</h3><table>${C.s2rows.map(([l,t,o],i)=>`<tr><td class="g" style="width:20%">${l}</td><td${t==='text'?' style="height:40px"':''}>${t==='chk'?box('f.s2.'+i,o):`<span class="pre">${esc(S.f['f.s2.'+i]??'')}</span>`}</td></tr>`).join('')}</table>
  <h3>三、ABC 行為事件紀錄</h3><table><tr><th style="width:9%">時間</th><th style="width:25%">A 前事</th><th style="width:25%">B 行為</th><th style="width:24%">C 後果</th><th style="width:17%">初步判斷</th></tr>${(S.abc.length<3?[...S.abc,...Array(3-S.abc.length).fill({})]:S.abc).map(r=>`<tr><td class="c">${esc(r.t||'')}</td><td class="pre" style="height:62px">${esc(r.a||'')}</td><td class="pre">${esc(r.b||'')}</td><td class="pre">${esc(r.c||'')}</td><td>${['注意力／過動衝動','對立違抗','不確定'].map(x=>(r.j===x?'■':'□')+x).join('<br>')}</td></tr>`).join('')}</table>`);
  const stab=([t,id,it])=>{const v=it.map((_,i)=>S.sc[id+i]).filter(x=>x!==undefined);
