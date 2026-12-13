@@ -135,27 +135,27 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 #dlg .row2{justify-content:flex-end}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:8px 16px 40px}
 #pp{position:absolute;left:-12000px;top:0}
-.pg{width:794px;height:1123px;background:#fff;color:#000;padding:44px 50px 0;overflow:hidden;font:13.5px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+.pg{width:794px;height:1123px;background:#fff;color:#000;padding:44px 50px 0;overflow:hidden;font:15px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
 #pp.tx .pg{font-family:tcpdf,"Noto Serif TC",serif}
 .pg .in{transform-origin:top left}
-.pg .hd{display:flex;justify-content:space-between;font-size:11.5px;color:#333;border-bottom:1px solid #777;padding-bottom:3px;margin-bottom:10px}
-.pg h1{font-size:23px;text-align:center;margin:0;letter-spacing:2px}
-.pg .s{text-align:center;font-size:12.5px;margin:6px 0 14px}
-.pg h3{font-size:16px;margin:16px 0 7px}
+.pg .hd{display:flex;justify-content:space-between;font-size:12.5px;color:#333;border-bottom:1px solid #777;padding-bottom:3px;margin-bottom:10px}
+.pg h1{font-size:26px;text-align:center;margin:0;letter-spacing:2px}
+.pg .s{text-align:center;font-size:14px;margin:6px 0 14px}
+.pg h3{font-size:18px;margin:16px 0 7px}
 .pg h3:first-child{margin-top:0}
-.pg h3 small{font-size:12px;font-weight:400}
+.pg h3 small{font-size:13.5px;font-weight:400}
 .pg table{border-collapse:collapse;width:100%}
-.pg th,.pg td{border:1px solid #000;padding:4px 7px;font-size:13.5px;vertical-align:middle;word-break:break-all}
-.pg th{background:#e7e6e6;font-size:13px;line-height:1.3}
+.pg th,.pg td{border:1px solid #000;padding:4px 7px;font-size:15px;vertical-align:middle;word-break:break-all}
+.pg th{background:#e7e6e6;font-size:14.5px;line-height:1.3}
 .pg td.tp{vertical-align:top}
 .pg .c{text-align:center}.pg .g{background:#f2f2f2;font-weight:700}.pg .b{background:#e6eef8}
-.pg .k{font-size:12.5px;margin:4px 0 6px}
+.pg .k{font-size:14px;margin:4px 0 6px}
 .pg .pre{white-space:pre-wrap}
-.pg .d{font-size:11.5px;line-height:1.4;color:#222}
-.pg .cb{display:inline-block;width:12px;height:12px;border:1px solid #000;margin:0 4px 0 0;vertical-align:-1px;position:relative}
-.pg .cb i{position:absolute;left:2px;top:2px;width:6px;height:6px;background:#000}
+.pg .d{font-size:13px;line-height:1.4;color:#222}
+.pg .cb{display:inline-block;width:14px;height:14px;border:1px solid #000;margin:0 4px 0 0;vertical-align:-1px;position:relative}
+.pg .cb i{position:absolute;left:2.5px;top:2.5px;width:7px;height:7px;background:#000}
 .pg .opt{display:inline-block;margin-right:16px;white-space:nowrap;line-height:1.9}
-.pg .ln{border-bottom:1px solid #000;height:30px;line-height:30px;font-weight:700;padding-left:2px}
+.pg .ln{border-bottom:1px solid #000;height:34px;line-height:34px;font-weight:700;padding-left:2px}
 .pg .ft{position:absolute}
 </style>
 <div id="dlg" role="dialog" aria-modal="true"><div><p id="dlgt"></p><div class="row2"><button class="btn" id="dno">取消</button><button class="btn pri" id="dyes">確定</button></div></div></div>
@@ -317,31 +317,31 @@ function pages(blank){if(blank){const keep=S;S=blank0();S.abc=[{},{},{},{},{}];t
  const C=V[ver],B=C.basic,P=[],nm=esc(S.f['f.name']||'');
  const hd=()=>`<div class="hd"><span>${C.title}（${C.name}）</span><span>學生姓名：${nm||'　　　　　　　　'}</span></div>`;
  /* 第 1 頁：基本資料＋行為畫記 */
- let rows='';for(let i=0;i<B.length;i+=2)rows+=`<tr style="height:38px">${[B[i],B[i+1]].map(x=>x?`<td class="g" style="width:17%">${esc(x[1].replace(/（.*）/,''))}</td><td style="width:33%">${bval(x)}</td>`:'<td class="g"></td><td></td>').join('')}</tr>`;
+ let rows='';for(let i=0;i<B.length;i+=2)rows+=`<tr data-fx style="height:38px">${[B[i],B[i+1]].map(x=>x?`<td class="g" style="width:17%">${esc(x[1].replace(/（.*）/,''))}</td><td style="width:33%">${bval(x)}</td>`:'<td class="g"></td><td></td>').join('')}</tr>`;
  let g='',tr='';const bs=behs(),rh=C.simple?40:35;
  for(const [gr,b] of bs){const t=tv(b),n=bs.filter(x=>x[0]===gr).length,oth=/^o\d$/.test(b);
-  tr+=`<tr style="height:${rh}px">${gr!==g?`<td class="g c" rowspan="${n}">${gr}</td>`:''}<td>${oth?`其他：${esc(S.f['o.'+b]||'')}`:esc(b)}</td>${C.simple?'':t.c.map(x=>`<td class="c">${x||''}</td>`).join('')}<td class="c"><b>${sum(t.c)||''}</b></td><td class="c b">${sum(t.p)||''}</td></tr>`;g=gr}
+  tr+=`<tr data-fx style="height:${rh}px">${gr!==g?`<td class="g c" rowspan="${n}">${gr}</td>`:''}<td>${oth?`其他：${esc(S.f['o.'+b]||'')}`:esc(b)}</td>${C.simple?'':t.c.map(x=>`<td class="c">${x||''}</td>`).join('')}<td class="c"><b>${sum(t.c)||''}</b></td><td class="c b">${sum(t.p)||''}</td></tr>`;g=gr}
  P.push(`<h1>${C.title}</h1><div class="s">${C.sub}</div><table>${rows}</table>
  <div class="k" style="margin-top:6px">※ 只記錄實際看到的行為，不寫「很皮、故意、不乖」等標籤；建議連續觀察 3–5 天，涵蓋不同活動。</div>
  ${C.simple?`<h3>一、行為畫記 <small>（整段觀察期間，看到一次畫一筆「正」字）</small></h3><table><tr><th style="width:13%">類別</th><th>行為</th><th style="width:24%">個案次數</th><th style="width:20%" class="b">對照同儕次數</th></tr>${tr}</table>`
  :`<h3>一、行為畫記 <small>（每 10 分鐘一欄，看到一次畫一筆「正」字）</small></h3><table><tr><th style="width:11%">類別</th><th>行為</th>${SEG.map((s,i)=>`<th style="width:11%">第 ${i+1} 個<br>10 分鐘</th>`).join('')}<th style="width:8%">個案<br>合計</th><th style="width:8%" class="b">同儕<br>合計</th></tr>${tr}</table>`}`);
  /* 第 2 頁：活動處理＋下課／休息 */
- P.push(`${hd()}${C.simple?`<h3>老師處理與學生反應</h3><table>${[['hdl','老師常用的提醒或處理方式'],['rsp','學生通常的反應']].map(([k,l])=>`<tr><td class="g" style="width:22%">${l}</td><td class="pre tp" style="height:200px">${esc(S.f['act.'+k]??'')}</td></tr>`).join('')}</table>`
- :`<h3>各時段活動與處理情形</h3><table><tr><th style="width:13%">時段</th>${C.actT.map(t=>`<th>${t}</th>`).join('')}</tr>${SEG.map((s,i)=>`<tr><td class="g c">${s}</td>${C.actT.map((_,j)=>`<td class="pre tp" style="height:112px">${esc(S.f[`act.${i}.${j}`]??'')}</td>`).join('')}</tr>`).join('')}</table>`}
- <h3>${C.s2}</h3><table>${C.s2rows.map(([l,t,o],i)=>`<tr><td class="g" style="width:22%">${l}</td><td${t==='text'?' class="pre tp" style="height:80px"':' style="height:44px"'}>${t==='chk'?box('f.s2.'+i,o):esc(S.f['f.s2.'+i]??'')}</td></tr>`).join('')}</table>`);
+ P.push(`${hd()}${C.simple?`<h3>老師處理與學生反應</h3><table>${[['hdl','老師常用的提醒或處理方式'],['rsp','學生通常的反應']].map(([k,l])=>`<tr data-fx><td class="g" style="width:22%">${l}</td><td class="pre tp" style="height:200px">${esc(S.f['act.'+k]??'')}</td></tr>`).join('')}</table>`
+ :`<h3>各時段活動與處理情形</h3><table><tr><th style="width:13%">時段</th>${C.actT.map(t=>`<th>${t}</th>`).join('')}</tr>${SEG.map((s,i)=>`<tr data-fx><td class="g c">${s}</td>${C.actT.map((_,j)=>`<td class="pre tp" style="height:112px">${esc(S.f[`act.${i}.${j}`]??'')}</td>`).join('')}</tr>`).join('')}</table>`}
+ <h3>${C.s2}</h3><table>${C.s2rows.map(([l,t,o],i)=>`<tr data-fx><td class="g" style="width:22%">${l}</td><td${t==='text'?' class="pre tp" style="height:80px"':' style="height:44px"'}>${t==='chk'?box('f.s2.'+i,o):esc(S.f['f.s2.'+i]??'')}</td></tr>`).join('')}</table>`);
  /* 第 3 頁：ABC */
  const ab=S.abc.length<5?[...S.abc,...Array(5-S.abc.length).fill({})]:S.abc;
  P.push(`${hd()}<h3>三、ABC 行為事件紀錄</h3><div class="k">A 前事：行為發生前的情境／要求　B 行為：學生實際做了什麼　C 後果：老師、同學的反應與結果<br>同一個行為可能是「做不到」（分心、忘記），也可能是「不想做」（拒絕、爭辯），請依前後情境勾選初步判斷。</div>
- <table><tr><th style="width:10%">時間</th><th style="width:23%">A 前事</th><th style="width:23%">B 行為</th><th style="width:23%">C 後果</th><th style="width:21%">初步判斷</th></tr>${ab.map(r=>`<tr><td class="c tp">${esc(r.t||'')}</td><td class="pre tp" style="height:158px">${esc(r.a||'')}</td><td class="pre tp">${esc(r.b||'')}</td><td class="pre tp">${esc(r.c||'')}</td><td>${['注意力／過動衝動','對立違抗','不確定'].map(x=>`<div style="line-height:2">${cbx(r.j===x)}${x}</div>`).join('')}</td></tr>`).join('')}</table>`);
+ <table><tr><th style="width:9%">時間</th><th style="width:22%">A 前事</th><th style="width:22%">B 行為</th><th style="width:22%">C 後果</th><th style="width:25%">初步判斷</th></tr>${ab.map(r=>`<tr data-fx><td class="c tp">${esc(r.t||'')}</td><td class="pre tp" style="height:158px">${esc(r.a||'')}</td><td class="pre tp">${esc(r.b||'')}</td><td class="pre tp">${esc(r.c||'')}</td><td>${['注意力／過動衝動','對立違抗','不確定'].map(x=>`<div style="line-height:2;white-space:nowrap">${cbx(r.j===x)}${x}</div>`).join('')}</td></tr>`).join('')}</table>`);
  /* 評分表 */
  const stab=([t,id,it],title,rh)=>{const v=it.map((_,i)=>S.sc[id+i]).filter(x=>x!==undefined);
-  return `<h3>${title||t}</h3><table><tr><th style="width:15%">觀察項目</th><th>行為說明</th>${[0,1,2,3,4].map(x=>`<th style="width:6.2%">${x}<br><span style="font-weight:400;font-size:10.5px">${SL[x]}</span></th>`).join('')}<th style="width:22%">實際例子／次數</th></tr>${it.map(([n,d],i)=>`<tr style="height:${rh}px"><td class="g">${n}</td><td class="d">${d}</td>${[0,1,2,3,4].map(x=>`<td class="c" style="font-size:16px;font-weight:700">${S.sc[id+i]===x?'○':''}</td>`).join('')}<td>${esc(S.ex[id+i]??'')}</td></tr>`).join('')}<tr style="height:36px"><td class="g c">小計</td><td colspan="7">${v.length?sum(v):'　　　'} ／ ${it.length*4} 分　　　評 3 分以上的題數：${v.length?v.filter(x=>x>=3).length:'　　'} 題　${v.length&&v.length<it.length?`（已評 ${v.length}／${it.length} 題）`:''}</td></tr></table>`};
+  return `<h3>${title||t}</h3><table><tr><th style="width:15%">觀察項目</th><th>行為說明</th>${[0,1,2,3,4].map(x=>`<th style="width:6.2%">${x}<br><span style="font-weight:400;font-size:10.5px">${SL[x]}</span></th>`).join('')}<th style="width:22%">實際例子／次數</th></tr>${it.map(([n,d],i)=>`<tr data-fx style="height:${rh}px"><td class="g">${n}</td><td class="d">${d}</td>${[0,1,2,3,4].map(x=>`<td class="c" style="font-size:16px;font-weight:700">${S.sc[id+i]===x?'○':''}</td>`).join('')}<td>${esc(S.ex[id+i]??'')}</td></tr>`).join('')}<tr data-fx style="height:36px"><td class="g c">小計</td><td colspan="7">${v.length?sum(v):'　　　'} ／ ${it.length*4} 分　　　評 3 分以上的題數：${v.length?v.filter(x=>x>=3).length:'　　'} 題　${v.length&&v.length<it.length?`（已評 ${v.length}／${it.length} 題）`:''}</td></tr></table>`};
  const scaleNote=`<div class="k">評分方式：請在符合的分數欄畫「○」。0 從未　1 偶爾　2 有時　3 經常　4 幾乎一直</div>`;
  P.push(`${hd()}${scaleNote}${stab(SC[0],'',50)}${stab(SC[1],'五、過動／衝動　（一）過動',50)}`);
  P.push(`${hd()}${scaleNote}${stab(SC[2],'（二）衝動',48)}${stab(SC[3],'',48)}`);
- P.push(`${hd()}<h3>七、觀察摘要</h3><table><tr><th style="width:22%"></th><th>注意力／過動／衝動</th><th>對立違抗</th></tr>${SUMR.map(([k,l,t,o])=>`<tr style="height:${t?56:108}px"><td class="g">${l}</td>${['a','b'].map(c=>`<td class="${t?'':'pre tp'}">${t?box('sm.'+k+c,o):esc(S.f['sm.'+k+c]??'')}</td>`).join('')}</tr>`).join('')}</table>`);
- const lines=(txt,n)=>{const L=[];for(const p of String(txt||'').split('\n'))for(let i=0;i<Math.max(p.length,1);i+=46)L.push(p.slice(i,i+46));if(!String(txt||'').trim())L.length=0;while(L.length<n)L.push('');return L.map(x=>`<div class="ln">${esc(x)||'&nbsp;'}</div>`).join('')};
- P.push(`${hd()}<h3>八、綜合建議</h3><div style="font-weight:700;margin-bottom:2px">${C.finH}</div>${C.fin.map(([k,l])=>`<div style="font-weight:700;margin-top:14px">${l}</div>${lines(S.f['fin.'+k],4)}`).join('')}
+ P.push(`${hd()}<h3>七、觀察摘要</h3><table><tr><th style="width:22%"></th><th>注意力／過動／衝動</th><th>對立違抗</th></tr>${SUMR.map(([k,l,t,o])=>`<tr data-fx style="height:${t?56:108}px"><td class="g">${l}</td>${['a','b'].map(c=>`<td class="${t?'':'pre tp'}">${t?box('sm.'+k+c,o):esc(S.f['sm.'+k+c]??'')}</td>`).join('')}</tr>`).join('')}</table>`);
+ const lines=(txt,n)=>{const L=[];for(const p of String(txt||'').split('\n'))for(let i=0;i<Math.max(p.length,1);i+=46)L.push(p.slice(i,i+46));if(!String(txt||'').trim())L.length=0;while(L.length<n)L.push('');return L.map(x=>`<div class="ln" data-fx>${esc(x)||'&nbsp;'}</div>`).join('')};
+ P.push(`${hd()}<h3>八、綜合建議</h3><div style="font-weight:700;margin-bottom:2px">${C.finH}</div>${C.fin.map(([k,l])=>`<div style="font-weight:700;margin-top:14px">${l}</div>${lines(S.f['fin.'+k],3)}`).join('')}
  <div style="margin-top:44px;display:flex;gap:36px;flex-wrap:wrap;font-size:14.5px">${C.sign.map(x=>`<span>${x[1]}：<u style="display:inline-block;min-width:150px">${x[2]==='date'?(S.f['sg.'+x[0]]?dt('sg.'+x[0]):'　'):esc(S.f['sg.'+x[0]]||'　')}</u></span>`).join('')}</div>`);
  return P}
 
@@ -401,7 +401,7 @@ async function makePdf(blank){
   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
   if(text){pdf.addFileToVFS('TC-Regular.ttf',FONT.r);pdf.addFont('TC-Regular.ttf','tcpdf','normal');pdf.addFileToVFS('TC-Bold.ttf',FONT.b);pdf.addFont('TC-Bold.ttf','tcpdf','bold')}
   const els=[...pp.querySelectorAll('.pg')];
-  for(let i=0;i<els.length;i++){const inn=els[i].querySelector('.in'),avail=1123-44-64,hh=inn.scrollHeight;let k=1;
+  for(let i=0;i<els.length;i++){const inn=els[i].querySelector('.in'),avail=1123-44-64;let hh=inn.scrollHeight;let k=1;{const fx=[...inn.querySelectorAll('[data-fx]')],gap=avail-hh-6;if(gap>0&&fx.length){const add=gap/fx.length;fx.forEach(e=>{e.style.height=(e.getBoundingClientRect().height+add)+'px';if(e.classList.contains('ln'))e.style.lineHeight=e.style.height})}}hh=inn.scrollHeight;
    if(hh>avail){k=avail/hh;inn.style.transform=`scale(${k})`;inn.style.width=(100/k)+'%'}
    if(i)pdf.addPage();
    if(text){drawDom(pdf,els[i],inn,k);drawDom(pdf,els[i],els[i].querySelector('.ft'),1)}
